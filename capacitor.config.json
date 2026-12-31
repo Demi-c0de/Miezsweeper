@@ -1,0 +1,11 @@
+{
+  "appId": "de.miezsweeper.app",
+  "appName": "Miezsweeper",
+  "webDir": "www",
+  "backgroundColor": "#0e4a4e",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0e4a4e" },
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}

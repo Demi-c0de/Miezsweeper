@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Miezsweeper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="capacitor.js"></script>
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:500;src:url(fonts/nunito-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--wall:#0e4a4e;--wall2:#125559;--ink:#2b1d1a;--cream:#fff4de;--hot:#ff6d4d;--wood:#a9683a;--wood2:#7d4724}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;color:var(--cream);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(90deg,var(--wall) 0 46px,var(--wall2) 46px 92px) fixed var(--wall)}
+h1,h2,b,button{font-family:"Baloo 2",Nunito,system-ui,sans-serif}h1,h2,p{margin:0}
+button{font-size:16px;font-weight:600;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:44px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 #0006;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,main{max-width:1080px;margin:auto;padding-inline:16px}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:14px;gap:12px}
+h1{font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.05}
+.stat{display:flex;gap:16px;font-weight:800;font-variant-numeric:tabular-nums}.stat span{display:flex;gap:6px;align-items:center}.stat svg{width:26px}
+main{display:grid;gap:28px;padding-block:6px 48px;justify-items:center}
+.play{width:min(100%,600px,max(328px,calc(100dvh - 330px)))}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start;gap:44px}.play{justify-self:end;width:min(100%,600px,max(328px,calc(100dvh - 300px)))}.side{padding-top:20px}}
+.top{display:flex;align-items:flex-end;gap:6px;min-height:158px;position:relative;z-index:2;pointer-events:none}
+.top>*{pointer-events:auto}
+#boss{flex:none;width:clamp(128px,34%,190px);margin-bottom:-11px;cursor:pointer;overflow:visible;display:block}
+#say{position:relative;flex:1;background:var(--cream);color:var(--ink);border-radius:18px;padding:10px 14px;margin-bottom:26px;font-size:15px;line-height:1.35;font-weight:700}
+#say::before{content:"";position:absolute;left:-11px;bottom:18px;border:8px solid transparent;border-right-color:var(--cream);border-left:0;border-right-width:12px}
+#say button{display:block;margin-top:8px;background:var(--hot);color:#260b04;min-height:44px}
+#say.pop{animation:pop .3s}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.03)}}
+.bt{animation:swish 3.4s ease-in-out infinite;transform-origin:182px 108px;pointer-events:none}
+@keyframes swish{0%,100%{transform:rotate(-7deg)}45%{transform:rotate(9deg)}60%{transform:rotate(4deg)}75%{transform:rotate(11deg)}}
+.breath{animation:breath 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breath{50%{transform:scaleY(1.035)}}
+#boss.purr{animation:purr .12s linear 10}
+@keyframes purr{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+</style>
+<header><h1>Miezsweeper</h1><div class="stat"><span id="time">0:00</span><span id="total" aria-label="Gesammelte Fische"></span><button id="menu" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></header>
+<main><section class="play">
+<div class="top"><svg id="boss" viewBox="0 0 220 130" role="button" tabindex="0" aria-label="Oberkater streicheln"></svg><div id="say" aria-live="polite"></div></div>
+<style>
+#frame{position:relative;padding:12px;border-radius:20px;background:linear-gradient(#c17d49,var(--wood) 30%,var(--wood2));box-shadow:0 10px 0 #0005,inset 0 2px 0 #ffffff55}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-radius:9px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--ink);border:2px solid var(--ink)}
+.c{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1;cursor:pointer;background-color:var(--k);background-image:var(--p);background-size:var(--s,auto);border:0 solid var(--ink);animation:lay .45s backwards;animation-delay:calc(var(--d)*28ms)}
+@keyframes lay{from{transform:scale(0) rotate(-25deg);opacity:0}}
+.c::after{content:"";position:absolute;inset:0;border-right:1.5px dashed #2b1d1a55;border-bottom:1.5px dashed #2b1d1a55;pointer-events:none}
+.c.r{border-right-width:3px}.c.b{border-bottom-width:3px}.c.r::after{border-right:0}.c.b::after{border-bottom:0}
+.c:focus-visible{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px var(--ink)}
+@media(hover:hover){.c:hover{filter:brightness(1.1)}}
+.x{position:absolute;inset:29%;pointer-events:none}.x path{stroke:var(--ink);stroke-width:17;stroke-linecap:round;fill:none;stroke-dasharray:130;animation:sew .22s backwards}.x path+path{animation-delay:.1s}
+.x.auto{opacity:.42;inset:35%}
+@keyframes sew{from{stroke-dashoffset:130}}
+.cat{position:absolute;inset:-7% 3% 2%;overflow:visible;pointer-events:none;z-index:2;animation:land .5s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
+@keyframes land{0%{transform:translateY(-130%) scale(.75,1.3)}45%{transform:translateY(0) scale(1.3,.65)}70%{transform:translateY(-14%) scale(.92,1.1)}}
+.cat.go{animation:off .45s forwards}
+@keyframes off{30%{transform:translateY(-35%) rotate(-12deg)}to{transform:translate(120%,60%) rotate(80deg) scale(.2);opacity:0}}
+.tail{transform-origin:72px 88px;animation:tail 1.6s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+.eyes{transform-origin:50px 41px;animation:blink 4.2s infinite;animation-delay:var(--b,0s)}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.pu{transform:translate(var(--lx,0),var(--ly,0));transition:transform .12s}
+.joy,.mad,.yawn{display:none}
+.bad .cat{animation:shake .4s infinite}.bad .mad{display:block}.bad .smile{display:none}.bad .tail{animation-duration:.25s}
+.bad{box-shadow:inset 0 0 0 5px #d3200f}
+@keyframes shake{25%{transform:translateX(-4%) rotate(-4deg)}75%{transform:translateX(4%) rotate(4deg)}}
+.i-yawn .yawn{display:block}.i-yawn .smile,.i-yawn .eyes{display:none}.i-yawn .joy{display:block}.i-yawn .head{animation:nod 1.3s}
+@keyframes nod{40%{transform:translateY(-5px) rotate(-5deg)}}.head{transform-origin:50px 60px}
+.i-hop .cat{animation:hop .6s}.i-tilt .head{animation:tilt 1.3s}
+@keyframes hop{30%{transform:translateY(-34%) scale(.94,1.1)}60%{transform:scale(1.15,.85)}}
+@keyframes tilt{25%,75%{transform:rotate(17deg)}}
+.won .cat{animation:dance .7s ease-in-out infinite;animation-delay:calc(var(--n)*90ms)}.won .eyes{display:none}.won .joy{display:block}
+@keyframes dance{0%,100%{transform:rotate(-9deg)}25%{transform:translateY(-26%) scale(.95,1.1)}50%{transform:rotate(9deg) scale(1.08,.92)}75%{transform:translateY(-26%) scale(.95,1.1)}}
+.won .x{opacity:0;transition:opacity .4s}
+.focus{z-index:1;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 7px #fff}
+.out{animation:out .7s infinite alternate}@keyframes out{to{filter:brightness(.55)}}
+.fly{position:absolute;pointer-events:none;z-index:9;font:800 20px "Baloo 2",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke;transform:translate(-50%,-50%);animation:fly 1s forwards;white-space:nowrap}
+@keyframes fly{to{transform:translate(-50%,-190%) rotate(-7deg);opacity:0}}
+.rain{position:fixed;top:-60px;z-index:20;pointer-events:none;width:38px;animation:rain var(--t) linear var(--w) forwards}
+@keyframes rain{to{transform:translate(var(--dx),calc(100vh + 120px)) rotate(var(--ro))}}
+.stroll{position:fixed;bottom:0;left:-170px;width:150px;z-index:21;pointer-events:none;animation:stroll 7s linear forwards}@keyframes stroll{to{transform:translateX(calc(100vw + 340px))}}
+.stroll svg{overflow:visible;display:block;animation:bob .35s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px)}}
+.leg{animation:leg .35s ease-in-out infinite alternate;transform-origin:50% 0;transform-box:fill-box}.leg.o{animation-direction:alternate-reverse}@keyframes leg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+#hint{background:var(--hot);color:#260b04}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opts button{background:#0008;color:var(--cream);font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;padding-inline:8px}
+.opts i{flex:none;width:34px;height:20px;border-radius:10px;background:#ffffff44;position:relative;transition:.2s}.opts i::after{content:"";position:absolute;inset:3px auto 3px 3px;width:14px;border-radius:50%;background:#fff;transition:.2s}
+[aria-pressed=true] i{background:var(--hot)}[aria-pressed=true] i::after{transform:translateX(14px)}
+.nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:16px}
+.nav b{font-size:20px}.nav button{font-size:24px;line-height:1;padding:0}
+</style>
+<div id="frame"><div id="board" role="grid" aria-label="Spielfeld"></div></div>
+<div class="nav"><button id="prev" aria-label="Voriges Level">‹</button><button id="lvl"></button><button id="next" aria-label="Nächstes Level">›</button></div>
+<div class="tools"><button id="undo">Zurück</button><button id="hint">Hinweis</button><button id="reset">Neu legen</button></div>
+</section>
+<style>
+.side{width:100%;max-width:600px;display:grid;gap:24px}h2{font-size:24px;line-height:1.1;margin-bottom:12px}
+#tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#tiers button{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;text-align:left;line-height:1.15;padding:6px 10px;background:#0006;color:var(--cream)}
+#tiers small{display:block;font:700 13px/1.3 Nunito,sans-serif}#tiers svg{width:44px;overflow:visible}
+#tiers [aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin-top:14px}
+#grid button{padding:2px 0;min-height:48px;background:#0006;color:var(--cream);line-height:1;border-radius:12px}
+#grid .done{background:#f6c445;color:var(--ink)}#grid [aria-current]{outline:3px solid #fff;outline-offset:1px}
+#grid span{display:flex;justify-content:center;height:9px;margin-top:3px}#grid span:empty{display:none}#grid svg{width:14px}
+.rules{display:grid;gap:12px}.rules div{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center}.rules svg{width:76px;border-radius:8px;display:block}
+.how{margin-top:14px}
+</style>
+<section class="side" id="sheet" inert aria-label="Menü"><div class="bar"><h2>Level</h2><button id="close">Fertig</button></div><div><div id="tiers"></div><div id="grid"></div></div>
+<div><h2>Einstellungen</h2><div class="opts"><button id="auto" aria-pressed="false"><i></i>Kreuze automatisch</button><button id="snd" aria-pressed="true"><i></i>Miau-Geräusche</button><button id="hap" aria-pressed="true"><i></i>Vibration</button><button id="wipe">Fortschritt löschen</button></div></div>
+
+<div><h2>So geht’s</h2><div class="rules" id="rules"></div>
+<p class="how">Tippen: Kreuz, dann Katze, dann leer. Ziehen setzt viele Kreuze auf einmal. Ohne Hinweis gibt es drei Fische, mit ein bis zwei Hinweisen zwei, sonst einen.</p></div>
+<div class="priv"><h2>Datenschutz</h2><p>Miezsweeper sammelt keine Daten. Kein Konto, keine Werbung, kein Tracking, keine Internetverbindung nötig. Spielstand und Einstellungen liegen nur auf deinem Gerät. Sie können in der Gerätesicherung enthalten sein, die du selbst eingerichtet hast.</p><p id="plink" hidden><a target="_blank" rel="noopener">Vollständige Datenschutzerklärung</a></p></div></section></main>
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;padding:var(--st) 0 var(--sb);background-size:100% 100%}
+header{width:100%;max-width:600px;padding-top:8px}main{display:flex;flex:1;width:100%;padding-block:0 12px;justify-content:center;align-items:stretch;min-height:0}
+.play,.play:is(*){display:flex;flex-direction:column;justify-content:space-evenly;justify-self:auto;width:min(100%,600px,calc(100dvh - var(--st) - var(--sb) - 318px))}
+.top{min-height:clamp(118px,19dvh,170px)}.nav{margin-top:20px}.tools{margin-top:14px}
+#menu{background:#0006;color:var(--cream);width:48px;padding:0;display:grid;place-items:center}.stat{align-items:center}
+#lvl{background:none;box-shadow:none;color:var(--cream);font-size:20px}
+.side,.side:is(*){position:fixed;inset:0;z-index:30;max-width:none;align-content:start;overflow-y:auto;overscroll-behavior:contain;display:block;background:var(--wall);padding:0 max(16px,calc(50vw - 300px)) calc(var(--sb) + 32px);transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s}
+.side.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--wall);padding:calc(var(--st) + 10px) 0 10px}.side>div+div{margin-top:32px}.side>.bar+div{margin-top:6px}.bar h2{margin:0;font-size:28px}
+.side .opts{margin:0}#wipe{color:#ffc2b3}.priv p{font-size:15px}.priv a{color:#ffc2b3}
+@media(max-height:620px){#say{font-size:14px;padding:8px 12px;margin-bottom:18px}}
+</style>
+<script>{
+// ---------- Spiellogik: 8×8, je Zeile/Spalte/Farbe eine Katze, nie direkt nebeneinander ----------
+const N = 8, ALL = [...Array(N * N).keys()];
+const rowOf = i => i / N | 0, colOf = i => i % N;
+const touch = (a, b) => a !== b && Math.abs(rowOf(a) - rowOf(b)) < 2 && Math.abs(colOf(a) - colOf(b)) < 2;
+const clash = (g, a, b) => a !== b && (rowOf(a) === rowOf(b) || colOf(a) === colOf(b) || g[a] === g[b] || touch(a, b));
+
+// Findet bis zu `max` Lösungen (Liste von Spalten je Zeile)
+function solutions(g, max = 2) {
+  const out = [], p = [];
+  (function go(r, cols, cs) {
+    if (r === N) { out.push([...p]); return; }
+    for (let c = 0; c < N && out.length < max; c++) {
+      const k = g[r * N + c];
+      if (cols >> c & 1 || cs >> k & 1 || (r && Math.abs(p[r - 1] - c) < 2)) continue;
+      p[r] = c; go(r + 1, cols | 1 << c, cs | 1 << k);
+    }
+    p.length = r;
+  })(0, 0, 0);
+  return out;
+}
+
+const unitsOf = g => ['row', 'col', 'color'].flatMap(t =>
+  [...Array(N).keys()].map(n => ({ t, n, cells: ALL.filter(i => (t === 'row' ? rowOf(i) : t === 'col' ? colOf(i) : g[i]) === n) })));
+
+function place(g, s, i) { s.cats.add(i); for (const j of ALL) if (j === i || clash(g, i, j)) s.can[j] = 0; }
+const open = (units, s) => units.filter(u => !u.cells.some(i => s.cats.has(i))).map(u => ({ ...u, left: u.cells.filter(i => s.can[i]) }));
+
+// Nächster logischer Schritt. level 0 = offensichtlich … 4 = Ausprobieren im Kopf
+function nextStep(g, units, s, maxLevel = 4) {
+  const us = open(units, s);
+  for (const u of us) if (u.left.length === 1) return { level: 0, kind: 'single', u, put: u.left[0], focus: u.left };
+  if (maxLevel < 1) return null;
+  for (const u of us.slice().sort((a, b) => a.left.length - b.left.length)) {
+    if (!u.left.length) continue;
+    const out = ALL.filter(x => s.can[x] && !u.left.includes(x) && u.left.every(y => clash(g, x, y)));
+    if (out.length) return { level: 1, kind: 'seen', u, out, focus: u.left };
+  }
+  for (const k of [2, 3]) for (const [A, B] of [['color', 'row'], ['color', 'col'], ['row', 'color'], ['col', 'color']]) {
+    if (maxLevel < k) break;
+    const as = us.filter(u => u.t === A), key = i => B === 'row' ? rowOf(i) : B === 'col' ? colOf(i) : g[i];
+    let hit = null;
+    (function pick(from, set) {
+      if (hit) return;
+      if (set.length === k) {
+        const inside = set.flatMap(u => u.left), keys = new Set(inside.map(key));
+        if (keys.size > k) return;
+        const out = ALL.filter(x => s.can[x] && keys.has(key(x)) && !inside.includes(x));
+        if (out.length) hit = { level: k, kind: 'group', A, B, set, keys: [...keys], out, focus: inside };
+        return;
+      }
+      for (let i = from; i < as.length; i++) pick(i + 1, [...set, as[i]]);
+    })(0, []);
+    if (hit) return hit;
+  }
+  if (maxLevel < 4) return null;
+  for (const x of ALL) if (s.can[x]) {
+    const t = { can: s.can.slice(), cats: new Set(s.cats) };
+    place(g, t, x);
+    for (;;) {
+      const dead = open(units, t).find(u => !u.left.length);
+      if (dead) return { level: 4, kind: 'what-if', u: dead, out: [x], focus: [x] };
+      const n = nextStep(g, units, t, 0);
+      if (!n) break;
+      place(g, t, n.put);
+    }
+  }
+  return null;
+}
+
+// ---------- Level: je 64 Ziffern = Farbe je Feld, pro Stufe von leicht nach schwer sortiert ----------
+const LEVELS = [
+  ['0000221102222111422224114422447444434474464444444644444456664444',
+   '4202222222022222222222212222251122222777332777772227777722277666',
+   '2003344420003441223334443333544433333474333334443333444436334444',
+   '3555555545555555454505554445555144444222444442224446722244777722',
+   '5577766657777766577777223370022213330222333002003330000433000000',
+   '3222111133221111334411113333311033735111333351113333311133333166',
+   '3331666633333626333336263034422600444222000772220507772207777722',
+   '5555400055552000555522002222220162222211622223117222222277222222',
+   '4344444443444400444444442224444422154444221144741211166611111666',
+   '1117774400177444111771441111114611111111112111113335111133351111',
+   '3222222272222552772222517777771177777771770476667774446677744446',
+   '3334477134444411444451114444541122445411244444112240001144400061',
+   '5556777455567777555777775557777752177777221777772333330022333330',
+   '7777336677722266472222667722222600000222010000221110005211111000',
+   '1003333311166363111766631666666611646666144446662444446644444566',
+   '0033333700000077100000070000555700000000000044440000002406000222',
+   '3666622233666622333362213355552533555555375555554445550044455555',
+   '4441555266415522661122221111322211111222711112221111222211111220',
+   '2222221125522277252262775522777752247777503333370003333300333333',
+   '2225000622255000222255502222555572235555722333553333311133433311',
+   '5544444454444444747444447470333374701336777013667772666672226666',
+   '6000001060700000607770036007333366777422777444447777744475777444',
+   '4444555234444422344444444444444400444414700064447700664070000000',
+   '4444433574444335444333351144432211440022114110001111111011116111',
+   '7444333377773333777733357777773677772266777776667711766670017666',
+   '7777222277774222777766627316666273166662511166661111666611111600',
+   '3335333333333433333333333633332236333333363337733110007733300777',
+   '1111333311110337114443371111777722177677222666662222666655266666',
+   '1111333312111333441111334411670344466777446677774466675544466777',
+   '5555511155555511000554440444447304444443064444436664444326644443',
+   '7770000017700000171600001116652211116222331166223311662433111224',
+   '1111110011111111552211113521111155557741555555455555555555565555',
+   '7111777577777775747777557422333574233355442233554442233640422666',
+   '3367777733676606336666666666664566666444666444441666644412264444',
+   '6664666666666636265556332255555355555557155557771555570700000007',
+   '2222223322222131222211110254411502555555555555575555555555665555',
+   '0000714400017144211111442221116422213344222233442222244452224444',
+   '1115555511155556111155560011155600002552777222227742222277422332',
+   '4440000044441120444522224445222244422222333222223362222732222227',
+   '2277777727777767177177671111666511111555111135554113355511100005',
+   '5553333455555533755533337233336372333366771003667700036677003336',
+   '4440001144404444744444447444444424444443224444432222455366625553',
+   '7744455277774455771155550115566501135565011366663333666633666666',
+   '6676666066766000566660006666110066633112666333326333333364333333',
+   '4666777246777777467777516637775166333751633331116333111163301111',
+   '3311111133131111333361513377665033377770277777004444740044444444',
+   '4444444014444440144444445544444422244466222744332227433327777333',
+   '6666633366646333155442231555455515555555555555555000755550007755',
+   '3344222244442222444444254444744441147744116444446664000066440000',
+   '0000633300066363440066634000026344050222444552214445522244777222'],
+  ['0007771100774441666761126667322266663222666332236665522266665422',
+   '0002225203322222332222223332222213372727454477764544676644416666',
+   '3366622233364452311144523444445730444777304777770044777744447777',
+   '0000011102222217002222775062227700117777606157776663447766634444',
+   '7766114477671114777711447771015527770153200000330226600000360000',
+   '7775566677755462777345407733342277322222712222221211112211111102',
+   '2111000025110777255444112222341752223444555444475554447655546466',
+   '6766360067666611666666414466665543665555431555553312255533425555',
+   '2511110055511150455255534422555544262553446227554447233544666235',
+   '0000332600003322000552220011116203311112041111117477111177771111',
+   '0054446610055662000555621000536600000332100033331443377744444447',
+   '0045111004451111555511110055111133555111655557336545577344422277',
+   '1111000711110077111111121336111213361222133333223333522433555244',
+   '6644444464444455334444553224725533347222333227223332220132022201',
+   '2444447712344777533433333331113356661333566113736666660066666600',
+   '0055513370051133705543337055433277444322674233226742232266622222',
+   '1111777411167744136674445560704455444442444444224444422244434222',
+   '5522222255550227515000375150000755404000544440063444000044400066',
+   '5666000055666700511667775166333752622333422233334222223344233333',
+   '3333335333373223333722621666226600042466000426661155666651566666',
+   '7777666672777666442006664443360111330111413311115411111155111111',
+   '0333111405551144555511445555111177755611777666217776662277777777',
+   '2233377722277155222751552226555126660011214000111114001111170015',
+   '0000055500000055404405554444665544433315243333112311333322711773',
+   '0063556600555666445555164445255644442216734442667722466677244266',
+   '6660000066100002161102221135422211353222443332207433332074235500',
+   '0000022250222221522224117774444177747444444774334666744344466642',
+   '7477333374433322444311524444115544444466444446660044226644442666',
+   '3222211133222111355111145555510145555500555500705556607755550007',
+   '3355655535555752777777221117772266677774606777740066777777777777',
+   '1777733337177733337722333347203333577030335570663356466666666666',
+   '1111177711111117611111776113342201134442011344440013454400133544',
+   '2222233522262365000666654406666577066666777666667777666677776116',
+   '0022161620226116222211117772241177754444775544117755451133555511',
+   '4454227744442274434422741444444411144444166640031166666466666653',
+   '1110006611116663113333331223333312337773144577375555777745157377',
+   '4555266644552266443122264111222247702202400020004400000040000003',
+   '7113332511133325111322221112722211777402177114027667774466667444',
+   '4444400441144044200444432266644443466444444474445444744444544444',
+   '6222222351122263112222331122222011554477622557706255777722246777',
+   '3311777533117755001125554422255642426555424255564400555544455555',
+   '0001122210011222111222221312222215122422151774251666752366777333',
+   '2333735522337375233777754226754142666111206666650006066600000666',
+   '3333222271332224714440227174000276600100776600007755000077500000',
+   '1636524411333244113332240000377200000772000007720000007205600070',
+   '0005111300051133405511334404533377043333227623332222263311116633',
+   '3335777735551172333111223221212222222222022224220006642206664422',
+   '1667514166366111166655153363001533332005733320003332222073324400',
+   '1223335512423555444435551144445516777555160075551600000560000005',
+   '3433555534433005333337773333772230552222555552225515222651152666'],
+  ['6662116100325114033521143333222233122221311222164000227660222447',
+   '3555200052555003725576336646444066444440764444406644331166441100',
+   '0000001500011515006555550015552200155222644475223447722263477060',
+   '4066111740615557326666632222006322222422222222527772222277722244',
+   '4440777223771172237771714430111144401111550011110077666506666666',
+   '0000115500102225000032770000377755553367445556675555566755552116',
+   '4711113347721133666211571660055566771555660055556000555543055555',
+   '6601111111655515666052256000555566645552666443336444443333444477',
+   '1122557712155077311150763555606654466666444766664476616644466116',
+   '0007616644466111464666166666666655266666552666572256633322553333',
+   '4444440400444434000453300000033010101200701111167200666622001165',
+   '1110666111011666115516661511166651120067445237772253375722533355',
+   '3366776753666767666647752666773306664033661116626111156333333551',
+   '3006661533466772334664422066644144401444400004440000064775066644',
+   '3000007730033777430036664000006614111116141132261111222611111556',
+   '4442222254422221555332615500333333033771333333774633333755633337',
+   '2223337722263337626655716666611166666664006664111066661405566444',
+   '0777775507775555311737256440322544037333660172137751111127011111',
+   '3333077733334477363342273336444777265447777744576717155711111077',
+   '6666666227664666670544666100445511155555113555555135555551337555',
+   '7775500077755111777555117555553111162622111221232222112322241144',
+   '4111106044411066744171662756666657573366555336665233333555353333',
+   '1000725513447722114477554444755564444424344444443346664634466666',
+   '0677770306655553222242512222724166777657622777331122222333332222',
+   '1110000611101000111000061177022431177744666777443333004435357744',
+   '1131144211111444331114440361144400617744501174440566664655566662',
+   '3331111433341144334116653333555570333522770002220000002200000022',
+   '0066116005611110006111115511611176551344772003337733003373333032',
+   '5547775555545755450775554407055542200511113300413133664111166644',
+   '4525500055550000662500006666207066333343666333774733333341133333',
+   '5550000015500000110000001100063211444662216666167666066677663666',
+   '3233102222322055721120077715467777166777471116774741167741116447',
+   '7111466677114466574444005554444235534442555544475555762255555222',
+   '3333347633333176344327764444216644442666452226664452766144044001',
+   '5566000156172011561230775553347153334477555334445555444463554444',
+   '0000334505021365250011645550111455571111551711116624411166241111',
+   '6666111106661111066611110055517100577474063774743662444436112444',
+   '3333222133312211776111116711111167613001611145116666551122465511',
+   '3433333234336622333366223332112232321121500211100005122000000727',
+   '7222555577255555772255227755455333533556111445661204006622040063',
+   '7772144477741444777444547777455077744430225544332667771366667333',
+   '3377722277767712333772115553344651133444511134443111304033116600',
+   '0437111160677111602211666622244407722444057324440253744422223444',
+   '3333362233007200300117253111755611111776001617761166662606650544',
+   '0033774423335771201355512013332234433333333336367776666677766666',
+   '4477232444777044447760144444664444440600414444552221115622211053',
+   '4444002224440000243002227403021276300112067575554455000055555000',
+   '7777444470774444057744455555544176524614262266614237776642377666',
+   '0074755130447751337775111124355126643771666441774464444406444444',
+   '0011333524413335144066556176666617766666177746662554466677222666'],
+  ['0002200455000004000000040660000266300032661122326667222265672425',
+   '6333116677111107771114437655555575555550715555557120025511220005',
+   '5552266055526646551267465531444456363444333674467776344454733330',
+   '5456111255143200556777156677731576773555777744557777745577722455',
+   '7222555577231155770063557777735514475555544577155555570566655355',
+   '4226333222463333222223332772273527726777771227757710075577607770',
+   '4411660144132267444455674444466644464666774676666225066644000003',
+   '2214444422211154222775546233745422277444333336403333300033333000',
+   '2444607722742577673544176535444465344451553444443104433371345222',
+   '5655553355445554544377775550730755445406552214465266045552260155',
+   '3033110030111107000417070000752200007522500212220006112540000665',
+   '6666336606663366666120366666133266466636664576723444077733417052',
+   '0000775700305577202000052000000400033541040336100443033004460000',
+   '2222441122144110700445107703453000033330303333333333634433335644',
+   '1722110155211101577564625555643555563333555003435555333355500613',
+   '5501766655511613555121165554221454570314547177165771111611777616',
+   '6666533266663330006633400066377602666333766664146664155564441755',
+   '7755503375351033753337337733373762533777651177776552277477434744',
+   '6666004074633377736331120335362701363662111166621165552255155222',
+   '1561145111111221411110014001170626511556551177773331117453311114',
+   '3326564457361364556613645526666435215554622144445611444251170044',
+   '7773111177731110371111112777671177744733662244332214443322042535',
+   '7777277015377775151277771553477715555777333357740046567702455777',
+   '0666644766666647676664437766644476663455775400662551661115552612',
+   '1744701111167771111166661111101561307015333040126111001261100022',
+   '7770333577667330337775303347772237274122777122223777150133711001',
+   '6777777161277751612210053322665500646144111264446602644466662444',
+   '3322773313440146777334466156663315566640155666110041151155410551',
+   '7225710026731155533131565511410551116125555662245156665515521155',
+   '6170377765772003577002734670117366111111411161112726651177775111',
+   '4643422242233325333332613363316100335566075155160745511454411126',
+   '6714425567111525611115435155143355555537555535555500655755066665',
+   '0222221155222221543240415543777757552117622224112222261525226666',
+   '7127004477274404447423231555222310005555600005506060051066000011',
+   '4013331122111110231557772335577701115276477174764477744057711550',
+   '0000667330006623000706624000033300001333110113330105223365622664',
+   '6355577755555557555355552355443120055533220055552221557122203006',
+   '4666666246666066057666041576603411763040111730421100504412000004',
+   '1522764615206666455555660035566603355555022255552255550741555557',
+   '7337777766577000665566143352541177555111622555556255555265533555',
+   '4455534176433341666334447633113476666644666265442260611424607551',
+   '4433316544033355022066666406375666716666747666667774226677665244',
+   '1222223322225244162222441555524477666444777664447777064177770611',
+   '6444460077614554611145446151114611711334113333373333337213322377',
+   '0215500001550000005555447225500472725204367724041617234011175543',
+   '5131144451173722557277255577722555254455250505521143333217433662',
+   '7177340016772444063722215636772566664656166666561266665677666677',
+   '7220600122110002743444025531112244437722444647270466666666646666',
+   '0065277044051544445557734255552622555572566555025637110255776700',
+   '6666333066663333666662006666625016441100774414402774444427744445']];
+const TIERS = [['Kätzchen', 'leicht'], ['Stubentiger', 'mittel'], ['Streuner', 'schwer'], ['Säbelzahn', 'extrem']];
+const dot = (c, r, s) => [`radial-gradient(circle,${c} ${r}px,transparent ${r + .7}px)`, `${s}px ${s}px`];
+const FABRIC = [
+  ['Rot', '#f0654f', ...dot('#ffd9c9', 2, 13)],
+  ['Gelb', '#f8c63f', 'repeating-linear-gradient(45deg,#fff3 0 5px,transparent 5px 11px)'],
+  ['Grün', '#63bd7e', 'linear-gradient(#ffffff38 50%,transparent 50%),linear-gradient(90deg,#ffffff38 50%,transparent 50%)', '14px 14px'],
+  ['Blau', '#4f9be6', 'repeating-linear-gradient(0deg,#ffffff40 0 2px,transparent 2px 9px)'],
+  ['Lila', '#a985e0', 'linear-gradient(45deg,#ffffff35 25%,transparent 25% 75%,#ffffff35 75%)', '14px 14px'],
+  ['Rosa', '#fbb3d1', ...dot('#e0568f', 1.6, 10)],
+  ['Weiß', '#f8efdf', 'repeating-linear-gradient(90deg,#c9b38a55 0 2px,transparent 2px 10px)'],
+  ['Grau', '#8b9aa3', 'repeating-linear-gradient(-45deg,#2b1d1a22 0 3px,transparent 3px 9px)']];
+// Fell, dunkle Zeichnung, Brust, Augen
+const COATS = [['#fff', '#d9d3cc', '#fff', '#8fd3ff', ''], ['#4a4550', '#2f2b35', '#fff', '#ffe066', 'tux'], ['#f39a3d', '#cf6d18', '#fff1dc', '#c9f08a', 'str'], ['#f7a14a', '#3c3540', '#fff', '#d6f58f', 'cal'],
+  ['#9b9fa8', '#6d727d', '#f1f1f1', '#ffe27a', 'str'], ['#5b5560', '#38333e', '#5b5560', '#b9f27c', ''], ['#c98f5a', '#8c5529', '#f8e3c4', '#a9e58f', 'str'], ['#f3dfbf', '#6b4632', '#f3dfbf', '#7cc6ff', 'sia']];
+const INK = '#2b1d1a';
+function cat(k) {
+  const [f, d, w, e, p] = COATS[k], ear = p === 'sia' || p === 'cal' ? d : f;
+  const marks = { str: `<path d="M43 15v11M50 13v14M57 15v11M18 42h9M19 49h8M82 42h-9M81 49h-8" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`, cal: `<path d="M52 13c18 0 31 10 31 26-8 4-24 3-28-6-3-7-6-13-3-20Z" fill="${d}"/>`, sia: `<ellipse cx="50" cy="50" rx="17" ry="14" fill="${d}"/>`, tux: `<path d="M50 28c5 8 16 18 16 27 0 8-32 8-32 0 0-9 11-19 16-27Z" fill="#fff"/>` }[p] || '';
+  return `<svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round">
+<g class="tail"><path d="M72 88C98 90 99 66 88 56" fill="none" stroke-width="15" stroke-linecap="round"/><path d="M72 88C98 90 99 66 88 56" fill="none" stroke="${p === 'sia' ? d : f}" stroke-width="9" stroke-linecap="round"/></g>
+<path d="M22 96C17 70 32 58 50 58s33 12 28 38Z" fill="${f}"/><path d="M39 95c-3-16 2-27 11-27s14 11 11 27Z" fill="${w}" stroke="none"/><ellipse cx="38" cy="94" rx="9" ry="5" fill="${w}"/><ellipse cx="62" cy="94" rx="9" ry="5" fill="${w}"/>
+<g class="head"><path d="M17 40 19 9q2-5 7-1l19 13ZM83 40 81 9q-2-5-7-1L55 21Z" fill="${ear}"/><path d="m23 28 1-12 11 9ZM77 28l-1-12-11 9Z" fill="#ff9d9d" stroke="none"/>
+<ellipse cx="50" cy="40" rx="34" ry="27" fill="${f}"/><g stroke="none">${marks}</g>
+<g class="eyes"><circle cx="35" cy="40" r="8.5" fill="${e}" stroke-width="2.5"/><circle cx="65" cy="40" r="8.5" fill="${e}" stroke-width="2.5"/><g class="pu" stroke="none"><ellipse cx="35" cy="40" rx="3.6" ry="6" fill="${INK}"/><ellipse cx="65" cy="40" rx="3.6" ry="6" fill="${INK}"/><circle cx="37" cy="37" r="2" fill="#fff"/><circle cx="67" cy="37" r="2" fill="#fff"/></g></g>
+<g class="joy" fill="none" stroke-width="4" stroke-linecap="round"${p === '' && k === 5 ? ' stroke="#fff"' : ''}><path d="M27 42q8-10 16 0M57 42q8-10 16 0"/></g>
+<g class="mad"><path d="m24 27 19 8M76 27l-19 8" stroke-width="5" stroke-linecap="round"/><path d="M40 57q10-9 20 0l-3 5-4-3-3 4-3-4-4 3Z" fill="#fff" stroke-width="2.5"/></g>
+<path d="M46 48h8l-4 5Z" fill="#ff8a94" stroke-width="2"/><path class="smile" d="M42 55q4 5 8-1 4 6 8 1" fill="none" stroke-width="2.6" stroke-linecap="round"/><ellipse class="yawn" cx="50" cy="59" rx="7" ry="8" fill="#d9485f"/>
+<path d="M25 50 8 47M25 54 9 57M75 50l17-3M75 54l16 3" stroke-width="1.8" stroke-linecap="round"/></g></g></svg>`;
+}
+const cross = a => `<svg class="x ${a ? 'auto' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 10 90 90"/><path d="M90 10 10 90"/></svg>`;
+const fish = c => `<svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8C6 0 15 0 20 7l7-6v14l-7-6C15 16 6 16 1 8Z" fill="${c}"/><circle cx="7" cy="7" r="1.6" fill="${INK}"/></svg>`;
+const yarn = c => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="${c}" stroke="${INK}" stroke-width="2.5"/><path d="M6 14q14 2 22 20M10 8q18 4 24 20M4 24q8 2 13 12M22 4q10 5 14 14" fill="none" stroke="${INK}" stroke-width="2"/></svg>`;
+const $ = id => document.getElementById(id), board = $('board');
+$('boss').innerHTML = `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><g class="bt"><path d="M180 108c34 2 38-24 26-44-7-12 0-24 10-19" fill="none" stroke-width="19" stroke-linecap="round"/><path d="M180 108c34 2 38-24 26-44-7-12 0-24 10-19" fill="none" stroke="#e8893a" stroke-width="12" stroke-linecap="round"/></g>
+<g class="breath"><path d="M34 122C24 76 74 60 118 60c50 0 80 24 76 62Z" fill="#f39a3d"/><path d="M118 61q-4 14 2 27M141 63q-3 14 3 26M163 70q-2 12 3 22" stroke="#cf6d18" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+<g><path d="m16 58 2-42q2-6 8-2l22 18ZM112 58l-2-42q-2-6-8-2L80 32Z" fill="#f39a3d"/><path d="m23 42 1-17 14 12ZM105 42l-1-17-14 12Z" fill="#ff9d9d" stroke="none"/><ellipse cx="64" cy="66" rx="51" ry="41" fill="#f39a3d"/><path d="M54 27v15M64 25v18M74 27v15M15 66h14M17 76h13M113 66H99M111 76H98" stroke="#cf6d18" stroke-width="6" stroke-linecap="round"/><path d="M64 70c22 0 28 12 22 24-10 15-34 15-44 0-6-12 0-24 22-24Z" fill="#fff1dc" stroke="none"/>
+<g class="eyes" style="transform-origin:64px 62px"><circle cx="42" cy="62" r="12" fill="#c9f08a"/><circle cx="86" cy="62" r="12" fill="#c9f08a"/><g class="pu" stroke="none"><ellipse cx="42" cy="62" rx="5" ry="8.5" fill="${INK}"/><ellipse cx="86" cy="62" rx="5" ry="8.5" fill="${INK}"/><circle cx="45" cy="58" r="3" fill="#fff"/><circle cx="89" cy="58" r="3" fill="#fff"/></g></g>
+<path d="M58 75h12l-6 7Z" fill="#ff8a94" stroke-width="2.5"/><path d="M50 86q8 8 14-1 6 9 14 1" fill="none" stroke-linecap="round"/><path d="M28 78 4 74M28 85 5 90M100 78l24-4M100 85l23 5" stroke-width="2.2" stroke-linecap="round"/></g>
+<ellipse cx="50" cy="119" rx="19" ry="9" fill="#fff1dc"/><ellipse cx="92" cy="119" rx="19" ry="9" fill="#fff1dc"/></g>`;
+
+// ---------- Zustand ----------
+// Adresse der veröffentlichten Datenschutzerklärung. Vor dem Einreichen eintragen!
+const PRIVACY_URL = '';
+const native = window.capacitorExports?.Capacitor.isNativePlatform(), plug = n => native ? capacitorExports.registerPlugin(n) : null;
+const Store = plug('Preferences'), Haptics = plug('Haptics'), AppPlug = plug('App');
+const buzz = (style, type) => { if (S.hap) (type ? Haptics?.notification({ type }) : Haptics?.impact({ style }))?.catch(() => {}); };
+const KEY = 'miezsweeper';
+let S = { tier: 0, lv: [0, 0, 0, 0], auto: false, snd: true, hap: true, fish: {}, cur: {} };
+let g, units, sol, v, past = [], won = false, tip = null, view = [], focusI = 0, seen = Date.now();
+const id = () => S.tier + '-' + S.lv[S.tier], cur = () => S.cur[id()] ||= { b: '0'.repeat(64), h: 0, t: 0 };
+const save = () => { const value = JSON.stringify(S); if (Store) Store.set({ key: KEY, value }).catch(() => {}); else try { localStorage.setItem(KEY, value); } catch {} };
+const say = (t, label, fn) => { const e = $('say'); e.textContent = t; if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; e.append(b); } e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); };
+const cats = () => ALL.filter(i => v[i] === 2);
+
+// ---------- Geräusche ----------
+let ac;
+function snd(kind, k = 3) {
+  kind === 'fauch' ? buzz(0, 'ERROR') : kind !== 'schnurr' ? buzz(kind === 'miau' ? 'MEDIUM' : 'LIGHT') : buzz('HEAVY');
+  if (!S.snd) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const t = ac.currentTime, a = ac.createGain(); a.connect(ac.destination);
+    if (kind === 'miau' || kind === 'tick') {
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), m = kind === 'miau', L = m ? .42 : .06, p = m ? 430 + k * 45 : 320;
+      o.type = m ? 'sawtooth' : 'triangle'; f.type = 'bandpass'; f.Q.value = m ? 3 : .5;
+      o.frequency.setValueAtTime(p, t); if (m) { o.frequency.linearRampToValueAtTime(p * 1.55, t + .13); o.frequency.linearRampToValueAtTime(p * .85, t + L); }
+      f.frequency.setValueAtTime(700, t); if (m) { f.frequency.linearRampToValueAtTime(2100, t + .16); f.frequency.linearRampToValueAtTime(600, t + L); }
+      a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(m ? .22 : .1, t + (m ? .06 : .005)); a.gain.linearRampToValueAtTime(.0001, t + L);
+      o.connect(f).connect(a); o.start(t); o.stop(t + L);
+    } else { // Fauchen oder Schnurren aus Rauschen
+      const L = kind === 'fauch' ? .4 : 1.2, b = ac.createBuffer(1, ac.sampleRate * L, ac.sampleRate), d = b.getChannelData(0), q = ac.createBufferSource(), f = ac.createBiquadFilter();
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (kind === 'fauch' ? 1 - i / d.length : Math.max(0, Math.sin(i / ac.sampleRate * 2 * Math.PI * 24)) * Math.sin(Math.PI * i / d.length));
+      f.type = kind === 'fauch' ? 'highpass' : 'lowpass'; f.frequency.value = kind === 'fauch' ? 2500 : 420; a.gain.value = kind === 'fauch' ? .1 : .5;
+      q.buffer = b; q.connect(f).connect(a); q.start(t);
+    }
+  } catch {}
+}
+
+// ---------- Zeichnen ----------
+const cell = i => board.children[i];
+function draw() {
+  const cs = cats(), bad = new Set();
+  for (const a of cs) for (const b of cs) if (clash(g, a, b)) bad.add(a);
+  for (const i of ALL) {
+    const e = cell(i), auto = S.auto && !v[i] && cs.some(c => clash(g, c, i)), now = v[i] === 2 ? 'cat' : v[i] ? 'x' : auto ? 'auto' : '';
+    if (view[i] !== now) {
+      const old = e.querySelector('.cat');
+      if (old && view[i] === 'cat') { e.replaceChildren(old); old.classList.add('go'); setTimeout(() => old.remove(), 450); } else e.replaceChildren();
+      if (now) { e.insertAdjacentHTML('beforeend', now === 'cat' ? cat(g[i]) : cross(auto)); if (now === 'cat') e.lastChild.style.setProperty('--b', -Math.random() * 4 + 's'); }
+      view[i] = now;
+    }
+    e.classList.toggle('bad', bad.has(i));
+    e.classList.toggle('focus', !!tip?.focus?.includes(i)); e.classList.toggle('out', !!tip?.out?.includes(i));
+    e.setAttribute('aria-label', `Zeile ${rowOf(i) + 1}, Spalte ${colOf(i) + 1}, ${FABRIC[g[i]][0]}, ${now === 'cat' ? 'Katze' : now ? 'Kreuz' : 'leer'}`);
+  }
+  return bad;
+}
+function menus() {
+  $('tiers').innerHTML = TIERS.map(([n, s], i) => `<button data-i="${i}" aria-pressed="${i === S.tier}">${cat([3, 4, 5, 2][i]).replace('class="cat"', '')}<span>${n}<small>${s}, ${LEVELS[i].filter((_, l) => S.fish[i + '-' + l]).length} von ${LEVELS[i].length}</small></span></button>`).join('');
+  $('grid').innerHTML = LEVELS[S.tier].map((_, l) => { const f = S.fish[S.tier + '-' + l] || 0; return `<button data-l="${l}" class="${f ? 'done' : ''}" ${l === S.lv[S.tier] ? 'aria-current="true"' : ''} aria-label="Level ${l + 1}${f ? ', gelöst, ' + f + ' Fische' : ''}">${l + 1}<span>${fish(INK).repeat(f)}</span></button>`; }).join('');
+  $('total').innerHTML = fish('#f6c445') + Object.values(S.fish).reduce((a, b) => a + b, 0);
+  $('lvl').textContent = `${TIERS[S.tier][0]}, Level ${S.lv[S.tier] + 1}`;
+  $('auto').setAttribute('aria-pressed', S.auto); $('snd').setAttribute('aria-pressed', S.snd); $('hap').setAttribute('aria-pressed', S.hap);
+}
+const clock = () => { const t = cur().t | 0; $('time').textContent = (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
+const HELLO = ['Miau! Wo verstecken sich die acht Katzen?', 'Pssst. Acht Katzen, eine Decke, null Kuscheln.', 'Kleine Farbflecken zuerst. Alter Katertrick.', 'Ich helfe gern. Also, vom Rahmen aus.', 'Such dir eine Farbe mit wenig Platz.'];
+function load() {
+  g = [...LEVELS[S.tier][S.lv[S.tier]]].map(Number); units = unitsOf(g); sol = new Set(solutions(g, 1)[0].map((c, r) => r * N + c));
+  v = [...cur().b].map(Number); past = []; tip = null; won = false; view = []; board.className = '';
+  board.innerHTML = ALL.map(i => { const [, k, p, s] = FABRIC[g[i]]; return `<button class="c ${colOf(i) < 7 && g[i] !== g[i + 1] ? 'r' : ''} ${rowOf(i) < 7 && g[i] !== g[i + N] ? 'b' : ''}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" style="--k:${k};--p:${p};${s ? '--s:' + s + ';' : ''}--d:${rowOf(i) + colOf(i)}"></button>`; }).join('');
+  draw(); menus(); clock(); save();
+  if (cats().length === N && cats().every(i => sol.has(i))) { finish(true); return; }
+  const first = S.tier > 0 && S.lv[S.tier] === 0;
+  say(S.tier === 0 && S.lv[0] === 0 ? 'Miau! Versteck acht Katzen: eine pro Farbe, Zeile und Spalte. Berühren dürfen sie sich nie.' : first ? ['', 'Ab jetzt liegen Flicken derselben Farbe auch mal woanders.', 'Streuner halten sich an nichts. Die Farben auch nicht.', 'Säbelzahn: kreuz und quer. Hier hilft nur: Was wäre, wenn?'][S.tier] : HELLO[Math.random() * HELLO.length | 0]);
+}
+
+// ---------- Züge ----------
+function commit(change) {
+  if (won) return;
+  const before = v.join(''), had = cats().length; change();
+  if (v.join('') === before) return;
+  past.push(before); tip = null; const wasBad = board.querySelectorAll('.bad').length; after(wasBad, had);
+}
+function after(wasBad = 0, had = 0) {
+  cur().b = v.join(''); const bad = draw(); save();
+  const cs = cats();
+  if (bad.size > wasBad) { snd('fauch'); const i = [...bad].pop(); fly(i, 'Fauch!'); say(why([...bad])); }
+  else if (cs.length === N && !bad.size) finish();
+  else if (cs.length > had) say(cs.length === N - 1 ? 'Eine noch! Mein Schwanz zuckt schon.' : ['Schnurr. Die liegt bequem.', 'Pfote drauf!', 'Diese Katze bewegt sich heute nicht mehr.', 'Miau heißt: weiter so.'][Math.random() * 4 | 0]);
+}
+function why(b) {
+  for (const x of b) for (const y of b) if (x < y && clash(g, x, y)) return touch(x, y) ? 'Zu nah! Die beiden berühren sich.' : rowOf(x) === rowOf(y) ? `Zwei Katzen in Zeile ${rowOf(x) + 1}? Das gibt Zoff.` : colOf(x) === colOf(y) ? `Zwei Katzen in Spalte ${colOf(x) + 1}? Das gibt Zoff.` : `Zwei Katzen auf ${FABRIC[g[x]][0]}? Das gibt Zoff.`;
+}
+function fly(i, t) { const e = document.createElement('div'); e.className = 'fly'; e.textContent = t; const c = cell(i); e.style.left = Math.min(Math.max(c.offsetLeft + c.offsetWidth / 2, 50), $('frame').offsetWidth - 50) + 'px'; e.style.top = c.offsetTop + 'px'; $('frame').append(e); setTimeout(() => e.remove(), 1000); }
+const autoX = i => S.auto && !v[i] && cats().some(c => clash(g, c, i));
+const tap = i => commit(() => { v[i] = v[i] === 2 ? 0 : v[i] === 1 || autoX(i) ? 2 : 1; snd(v[i] === 2 ? 'miau' : 'tick', g[i]); });
+const putCat = i => commit(() => { v[i] = v[i] === 2 ? 0 : 2; snd(v[i] ? 'miau' : 'tick', g[i]); });
+function finish(quiet) {
+  won = true; const c = cur(), f = c.h === 0 ? 3 : c.h < 3 ? 2 : 1, last = S.lv[S.tier] === LEVELS[S.tier].length - 1;
+  cats().forEach((i, n) => cell(i).style.setProperty('--n', n)); board.classList.add('won');
+  S.fish[id()] = Math.max(S.fish[id()] || 0, f); save(); menus();
+  say(`Miau-gnifik! ${f} ${f > 1 ? 'Fische' : 'Fisch'} für dich, in ${$('time').textContent}.`, last ? S.tier < 3 ? 'Nächste Stufe' : 'Von vorn' : 'Nächstes Level', () => last ? go((S.tier + 1) % 4, S.lv[(S.tier + 1) % 4]) : go(S.tier, S.lv[S.tier] + 1));
+  if (quiet) return;
+  setTimeout(() => buzz(0, 'SUCCESS'), 900);
+  cats().forEach((i, n) => setTimeout(() => snd('miau', g[i]), n * 110));
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const C = FABRIC.map(x => x[1]);
+  for (let n = 0; n < 34; n++) {
+    const e = document.createElement('div'); e.className = 'rain'; e.innerHTML = n % 3 ? yarn(C[n % 8]) : fish(C[n % 8]);
+    const st = { left: Math.random() * 96 + 'vw', '--t': 1.8 + Math.random() * 2 + 's', '--w': Math.random() * 1.4 + 's', '--dx': Math.random() * 160 - 80 + 'px', '--ro': Math.random() * 1400 - 700 + 'deg' };
+    for (const k in st) e.style.setProperty(k, st[k]); document.body.append(e); setTimeout(() => e.remove(), 5500);
+  }
+  stroll(COATS[Math.random() * 8 | 0]);
+}
+function stroll([f, d, w, e]) {
+  const s = document.createElement('div'); s.className = 'stroll';
+  s.innerHTML = `<svg viewBox="0 0 150 105"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M22 52C4 46 8 22 14 8" fill="none" stroke-width="14" stroke-linecap="round"/><path d="M22 52C4 46 8 22 14 8" fill="none" stroke="${f}" stroke-width="8" stroke-linecap="round"/>${[[30, 0], [44, 1], [84, 0], [98, 1]].map(([x, o]) => `<rect class="leg ${o ? 'o' : ''}" x="${x}" y="66" width="12" height="36" rx="6" fill="${o ? w : f}"/>`).join('')}<rect x="18" y="40" width="98" height="40" rx="20" fill="${f}"/><path d="m92 30 2-22 16 12ZM136 30l-2-22-16 12Z" fill="${f}"/><ellipse cx="114" cy="38" rx="27" ry="22" fill="${f}"/><circle cx="110" cy="36" r="5.5" fill="${e}"/><circle cx="130" cy="36" r="5.5" fill="${e}"/><circle cx="112" cy="36" r="2.6" fill="${INK}"/><circle cx="132" cy="36" r="2.6" fill="${INK}"/><path d="M119 44h6l-3 4Z" fill="#ff8a94" stroke-width="1.5"/></g></svg>`;
+  document.body.append(s); setTimeout(() => s.remove(), 7200);
+}
+function go(t, l) { S.tier = t; S.lv[t] = l; if (S.fish[id()]) S.cur[id()] = null; load(); }
+
+// ---------- Hinweise ----------
+const list = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
+const nm = (t, n) => t === 'row' ? `Zeile ${n + 1}` : t === 'col' ? `Spalte ${n + 1}` : FABRIC[n][0];
+const at = u => (u.t === 'color' ? 'auf ' : 'in ') + nm(u.t, u.n);
+function apply() { const t = tip; if (!t || won) return; tip = null; commit(() => { if (t.fix != null) v[t.fix] = 0; else if (t.put != null) { v[t.put] = 2; snd('miau', g[t.put]); } else for (const i of t.out) v[i] = 1; }); if (!won && t.put == null) say('Erledigt. Und jetzt du wieder.'); }
+function hint() {
+  if (won) return;
+  if (tip) return apply();
+  cur().h++;
+  const wrong = ALL.find(i => v[i] === 2 && !sol.has(i)), hasty = ALL.find(i => v[i] === 1 && sol.has(i));
+  if (wrong != null) { tip = { fix: wrong, focus: [wrong] }; say('Diese Katze liegt leider falsch.', 'Wegnehmen', apply); }
+  else if (hasty != null) { tip = { fix: hasty, focus: [hasty] }; say('Dieses Kreuz war voreilig. Hier könnte noch jemand schlafen.', 'Wegnehmen', apply); }
+  else {
+    const cs = cats(), s = { cats: new Set(cs), can: ALL.map(i => +(v[i] === 0 && !cs.some(c => c === i || clash(g, c, i)))) };
+    const n = tip = nextStep(g, units, s) || { put: [...sol].find(i => v[i] !== 2), focus: [] };
+    if (n.put != null && !n.focus.length) n.focus = [n.put];
+    const B = n.B && n.keys.map(k => nm(n.B, k)), A = n.set?.map(u => nm(u.t, u.n));
+    say(n.kind === 'seen' ? `Egal, wo die Katze ${at(n.u)} liegt: Die blinkenden Felder fallen weg.`
+      : n.kind === 'group' ? n.A === 'color' ? `${list(A)} passen nur in ${list(B)}. Andere Farben haben dort keinen Platz.` : `In ${list(A)} gibt es nur noch ${list(B)}. Woanders fallen diese Farben weg.`
+      : n.kind === 'what-if' ? `Läge hier eine Katze, bliebe ${at(n.u)} am Ende kein Platz. Also Kreuz!`
+      : n.u ? `Nur noch ein Feld ist ${at(n.u)} frei. Da muss die Katze hin!` : 'Hier liegt eine Katze.', n.put != null ? 'Katze setzen' : 'Kreuze setzen', apply);
+  }
+  draw(); save();
+}
+
+// ---------- Eingabe ----------
+let drag = null;
+const under = e => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.c'); return c ? +c.dataset.i : -1; };
+board.addEventListener('pointerdown', e => { if (e.button || won) return; const i = under(e); if (i < 0) return; drag = { i, id: e.pointerId, to: v[i] === 1 ? 0 : 1, can: v[i] !== 2, before: v.join(''), moved: false }; board.setPointerCapture(e.pointerId); });
+board.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return; const i = under(e); if (i < 0 || (!drag.moved && i === drag.i)) return;
+  if (!drag.moved) { drag.moved = true; if (drag.can) v[drag.i] = drag.to; tip = null; draw(); }
+  if (drag.can && v[i] !== 2 && v[i] !== drag.to) { v[i] = drag.to; snd('tick'); draw(); }
+});
+board.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d) return; if (!d.moved) tap(d.i); else if (v.join('') !== d.before) { past.push(d.before); cur().b = v.join(''); save(); } });
+board.addEventListener('pointercancel', () => { if (drag?.moved) { v = [...drag.before].map(Number); draw(); } drag = null; });
+board.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType === 'touch') return; const c = e.target.closest('.c'); if (c) putCat(+c.dataset.i); });
+board.addEventListener('keydown', e => {
+  const c = e.target.closest('.c'); if (!c) return; const i = +c.dataset.i, m = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (m) { e.preventDefault(); const j = i + m; if (j < 0 || j > 63 || (Math.abs(m) === 1 && rowOf(j) !== rowOf(i))) return; c.tabIndex = -1; focusI = j; cell(j).tabIndex = 0; cell(j).focus(); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } else if (e.key.toLowerCase() === 'k') putCat(i);
+});
+const undo = () => { if (won || !past.length) return; v = [...past.pop()].map(Number); tip = null; cur().b = v.join(''); draw(); save(); };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } });
+$('undo').onclick = undo; $('hint').onclick = hint;
+$('reset').onclick = () => { if (won) { S.cur[id()] = null; load(); } else commit(() => v.fill(0)); };
+const step = d => { const l = S.lv[S.tier] + d; if (LEVELS[S.tier][l]) go(S.tier, l); };
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('auto').onclick = () => { S.auto = !S.auto; draw(); menus(); save(); };
+$('snd').onclick = () => { S.snd = !S.snd; menus(); save(); snd('miau'); };
+$('tiers').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i, S.lv[+b.dataset.i]); };
+$('grid').onclick = e => { const b = e.target.closest('button'); if (b) { go(S.tier, +b.dataset.l); sheet(false); } };
+$('hap').onclick = () => { S.hap = !S.hap; menus(); save(); buzz('MEDIUM'); };
+function sheet(on) { const s = $('sheet'); s.classList.toggle('open', on); s.inert = !on; if (on) s.scrollTop = 0; $('wipe').textContent = 'Fortschritt löschen'; (on ? $('close') : $('menu')).focus({ preventScroll: true }); }
+$('menu').onclick = $('lvl').onclick = () => sheet(true); $('close').onclick = () => sheet(false);
+$('wipe').onclick = e => { if (e.target.textContent !== 'Wirklich alles löschen?') { e.target.textContent = 'Wirklich alles löschen?'; return; } S.fish = {}; S.cur = {}; S.lv = [0, 0, 0, 0]; S.tier = 0; load(); sheet(false); };
+if (PRIVACY_URL) { $('plink').hidden = false; $('plink').firstChild.href = PRIVACY_URL; }
+AppPlug?.addListener('backButton', () => $('sheet').classList.contains('open') ? sheet(false) : AppPlug.minimizeApp());
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+let pets = 0;
+const pet = () => { const b = $('boss'); b.classList.remove('purr'); void b.getBoundingClientRect(); b.classList.add('purr'); snd('schnurr'); if (!tip && !won) say(['Schnurrrrr. Weiter unten bitte.', 'Ja. Genau da. Und jetzt ein Fisch.', 'Du sollst rätseln, nicht kraulen. Na gut, noch kurz.', 'Mein Personal hat heute gute Hände.'][pets++ % 4]); };
+$('boss').onclick = pet; $('boss').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } };
+
+// Katzenaugen folgen dem Zeiger, ab und zu macht eine Katze Quatsch
+let look = 0;
+addEventListener('pointermove', e => { if (look) return; look = requestAnimationFrame(() => { look = 0; for (const s of [$('boss'), ...board.querySelectorAll('.cat')]) { const r = s.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); s.style.setProperty('--lx', Math.cos(a) * 4 + 'px'); s.style.setProperty('--ly', Math.sin(a) * 2.5 + 'px'); } }); });
+setInterval(() => { const cs = cats(); if (won || !cs.length || document.hidden) return; const e = cell(cs[Math.random() * cs.length | 0]), k = ['i-yawn', 'i-hop', 'i-tilt'][Math.random() * 3 | 0]; if (e.classList.contains('bad')) return; e.classList.add(k); setTimeout(() => e.classList.remove(k), 1300); }, 2600);
+setInterval(() => { if (!won && !document.hidden && !$('sheet').classList.contains('open')) { cur().t++; clock(); if (cur().t % 5 === 0) save(); } }, 1000);
+
+const mini = (cs, no) => `<svg viewBox="0 0 76 52"><rect width="76" height="52" fill="#fff4de"/>${cs.map(([x, y, c]) => `<rect x="${x * 25.3}" y="${y * 26}" width="25.3" height="26" fill="${c}"/>`).join('')}<path d="M25.3 0v52M50.6 0v52M0 26h76" stroke="${INK}" stroke-width="2"/>${no.map(([x, y, k]) => `<svg x="${x * 25.3 + 1}" y="${y * 26 + 1}" width="23" height="24" viewBox="0 0 100 100">${k < 0 ? `<path d="M28 28 72 72M72 28 28 72" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>` : cat(k)}</svg>`).join('')}</svg>`;
+const R = '#f0654f', Y = '#f8c63f', B = '#4f9be6';
+$('rules').innerHTML = [[mini([[0, 0, R], [1, 0, R], [2, 1, R], [2, 0, B], [0, 1, B], [1, 1, B]], [[0, 0, 0], [1, 0, -1], [2, 1, -1]]), 'Pro Farbe genau eine Katze, auch wenn die Farbe verstreut liegt.'],
+  [mini([[0, 0, Y], [1, 0, R], [2, 0, B], [0, 1, B], [1, 1, Y], [2, 1, R]], [[0, 0, 2], [1, 0, -1], [2, 0, -1], [0, 1, -1]]), 'Pro Zeile und pro Spalte genau eine Katze.'],
+  [mini([], [[1, 0, 4], [0, 0, -1], [2, 0, -1], [0, 1, -1], [1, 1, -1], [2, 1, -1]]), 'Direkt daneben ist tabu, auch über Eck. Weiter weg auf der Diagonale ist erlaubt.']].map(([s, t]) => `<div>${s}<p>${t}</p></div>`).join('');
+
+(async () => {
+  let d = null;
+  try { d = JSON.parse(Store ? (await Store.get({ key: KEY })).value : localStorage.getItem(KEY)); } catch {}
+  if (d?.lv) S = { ...S, ...d };
+  load();
+})();
+}</script></body></html>

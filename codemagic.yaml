@@ -1,0 +1,58 @@
+# Baut Miezsweeper auf einem Mac in der Cloud (codemagic.io).
+workflows:
+  probe:
+    name: 1 Probebau (ohne Apple-Konto)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Bausteine installieren
+        script: npm ci && npx cap sync ios
+      - name: App für den Simulator bauen
+        script: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr "$CM_BUILD_DIR/Miezsweeper-Simulator.zip" App.app
+    artifacts:
+      - Miezsweeper-Simulator.zip
+
+  appstore:
+    name: 2 App Store (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 22
+      xcode: latest
+      groups:
+        - apple # enthält die vier geheimen Werte aus ANLEITUNG.md
+      vars:
+        BUNDLE_ID: de.miezsweeper.app
+    scripts:
+      - name: Bausteine installieren
+        script: npm ci && npx cap sync ios
+      - name: Build-Nummer setzen
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = .*;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/" ios/App/App.xcodeproj/project.pbxproj
+      - name: Signieren vorbereiten
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: App bauen
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        # Lädt nur hoch. Testen und Einreichen machst du selbst in App Store Connect.
+        submit_to_testflight: false
+        submit_to_app_store: false
