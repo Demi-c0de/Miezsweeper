@@ -114,7 +114,7 @@ main{display:grid;gap:28px;padding-block:6px 48px;justify-items:center}
 
 <div><h2>So geht’s</h2><div class="rules" id="rules"></div>
 <p class="how">Tippen: Kreuz, dann Katze, dann leer. Ziehen setzt viele Kreuze auf einmal. Ohne Hinweis gibt es drei Fische, mit ein bis zwei Hinweisen zwei, sonst einen.</p></div>
-<div class="priv"><h2>Datenschutz</h2><p>Miezsweeper sammelt keine Daten. Kein Konto, keine Werbung, kein Tracking, keine Internetverbindung nötig. Spielstand und Einstellungen liegen nur auf deinem Gerät. Sie können in der Gerätesicherung enthalten sein, die du selbst eingerichtet hast.</p><p id="plink" hidden><a target="_blank" rel="noopener">Vollständige Datenschutzerklärung</a></p></div></section></main>
+<div class="priv"><h2>Datenschutz</h2><p>Miezsweeper sammelt keine Daten. Kein Konto, keine Werbung, kein Tracking, keine Internetverbindung nötig. Spielstand und Einstellungen liegen nur auf deinem Gerät. Sie können in der Gerätesicherung enthalten sein, die du selbst eingerichtet hast.</p><p><a id="lpriv" target="_blank" rel="noopener">Vollständige Datenschutzerklärung</a></p><p><a id="lhelp" target="_blank" rel="noopener">Hilfe und Kontakt</a></p></div></section></main>
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -443,8 +443,8 @@ $('boss').innerHTML = `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="ro
 <ellipse cx="50" cy="119" rx="19" ry="9" fill="#fff1dc"/><ellipse cx="92" cy="119" rx="19" ry="9" fill="#fff1dc"/></g>`;
 
 // ---------- Zustand ----------
-// Adresse der veröffentlichten Datenschutzerklärung. Vor dem Einreichen eintragen!
-const PRIVACY_URL = '';
+// Hilfe und Datenschutzerklärung im Netz (Ordner docs, veröffentlicht über GitHub Pages)
+const SITE_URL = 'https://demi-c0de.github.io/Miezsweeper/';
 const native = window.capacitorExports?.Capacitor.isNativePlatform(), plug = n => native ? capacitorExports.registerPlugin(n) : null;
 const Store = plug('Preferences'), Haptics = plug('Haptics'), AppPlug = plug('App');
 const buzz = (style, type) => { if (S.hap) (type ? Haptics?.notification({ type }) : Haptics?.impact({ style }))?.catch(() => {}); };
@@ -619,7 +619,7 @@ $('hap').onclick = () => { S.hap = !S.hap; menus(); save(); buzz('MEDIUM'); };
 function sheet(on) { const s = $('sheet'); s.classList.toggle('open', on); s.inert = !on; if (on) s.scrollTop = 0; $('wipe').textContent = 'Fortschritt löschen'; (on ? $('close') : $('menu')).focus({ preventScroll: true }); }
 $('menu').onclick = $('lvl').onclick = () => sheet(true); $('close').onclick = () => sheet(false);
 $('wipe').onclick = e => { if (e.target.textContent !== 'Wirklich alles löschen?') { e.target.textContent = 'Wirklich alles löschen?'; return; } S.fish = {}; S.cur = {}; S.lv = [0, 0, 0, 0]; S.tier = 0; load(); sheet(false); };
-if (PRIVACY_URL) { $('plink').hidden = false; $('plink').firstChild.href = PRIVACY_URL; }
+$('lpriv').href = SITE_URL + 'datenschutz.html'; $('lhelp').href = SITE_URL;
 AppPlug?.addListener('backButton', () => $('sheet').classList.contains('open') ? sheet(false) : AppPlug.minimizeApp());
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 let pets = 0;

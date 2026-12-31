@@ -8,7 +8,9 @@ Das Spiel liegt in `www/index.html`. Die Ordner `ios` und `android` sind die fer
    - iPhone: in `codemagic.yaml` bei `BUNDLE_ID` (mit eigenem Mac: in Xcode unter "Signing & Capabilities")
    - Android: in `android/app/build.gradle` die Zeile `applicationId` ändern
    - `appId` in `capacitor.config.json` genauso anpassen
-2. **Datenschutzerklärung online stellen.** `store/datenschutz.html` ausfüllen und auf einer öffentlichen Webseite ablegen. Die Adresse in `www/index.html` bei `const PRIVACY_URL = ''` zwischen die Anführungszeichen setzen.
+2. **Hilfe und Datenschutzerklärung veröffentlichen.** In `docs/index.html` und `docs/datenschutz.html` die gelben Stellen (`<mark>…</mark>`) ausfüllen. Danach auf GitHub unter "Settings > Pages" bei "Branch" `main` und `/docs` wählen und speichern. Adressen für App Store Connect:
+   - Support-URL: https://demi-c0de.github.io/Miezsweeper/
+   - Datenschutz-URL: https://demi-c0de.github.io/Miezsweeper/datenschutz.html
 3. **Namen prüfen.** Im App Store, bei Google Play und in den Markenregistern (DPMA, EUIPO) nach "Miezsweeper" suchen.
 
 ## iPhone mit Windows-PC
