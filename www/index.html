@@ -1,154 +1,124 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Miezsweeper</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<html lang="de"><head><meta charset="utf-8"><title>Agent 00Cheese</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <script src="capacitor.js"></script>
 <style>
-@font-face{font-family:"Baloo 2";font-weight:600;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:"Baloo 2";font-weight:800;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:"Lilita One";font-weight:400;src:url(fonts/lilita-one-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Nunito;font-weight:500;src:url(fonts/nunito-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
-:root{color-scheme:dark;--wall:#0e4a4e;--wall2:#125559;--ink:#2b1d1a;--cream:#fff4de;--hot:#ff6d4d;--wood:#a9683a;--wood2:#7d4724}
+</style>
+<style>
+:root{color-scheme:light;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--cheese:#ffc62e;--hole:#f2ab12;--ink:#241a24;--paper:#fff6dc;--red:#d93025}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100dvh;color:var(--cream);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(90deg,var(--wall) 0 46px,var(--wall2) 46px 92px) fixed var(--wall)}
-h1,h2,b,button{font-family:"Baloo 2",Nunito,system-ui,sans-serif}h1,h2,p{margin:0}
-button{font-size:16px;font-weight:600;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:44px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 #0006;touch-action:manipulation}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overflow-x:clip;background:radial-gradient(circle at 8% 12%,var(--hole) 0 34px,transparent 35px),radial-gradient(circle at 93% 21%,var(--hole) 0 52px,transparent 53px),radial-gradient(circle at 3% 58%,var(--hole) 0 58px,transparent 59px),radial-gradient(circle at 97% 72%,var(--hole) 0 38px,transparent 39px),radial-gradient(circle at 20% 95%,var(--hole) 0 44px,transparent 45px),radial-gradient(circle at 78% 99%,var(--hole) 0 60px,transparent 61px) var(--cheese) fixed}
+h1,h2,button,.big{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400}h1,h2,p{margin:0}
+button{font-size:17px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:4px 12px;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ch{width:1.25em;height:1.05em;vertical-align:-.17em;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header,main{max-width:1080px;margin:auto;padding-inline:16px}
-header{display:flex;align-items:center;justify-content:space-between;padding-top:14px;gap:12px}
-h1{font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.05}
-.stat{display:flex;gap:16px;font-weight:800;font-variant-numeric:tabular-nums}.stat span{display:flex;gap:6px;align-items:center}.stat svg{width:26px}
-main{display:grid;gap:28px;padding-block:6px 48px;justify-items:center}
-.play{width:min(100%,600px,max(328px,calc(100dvh - 330px)))}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start;gap:44px}.play{justify-self:end;width:min(100%,600px,max(328px,calc(100dvh - 300px)))}.side{padding-top:20px}}
-.top{display:flex;align-items:flex-end;gap:6px;min-height:158px;position:relative;z-index:2;pointer-events:none}
-.top>*{pointer-events:auto}
-#boss{flex:none;width:clamp(128px,34%,190px);margin-bottom:-11px;cursor:pointer;overflow:visible;display:block}
-#say{position:relative;flex:1;background:var(--cream);color:var(--ink);border-radius:18px;padding:10px 14px;margin-bottom:26px;font-size:15px;line-height:1.35;font-weight:700}
-#say::before{content:"";position:absolute;left:-11px;bottom:18px;border:8px solid transparent;border-right-color:var(--cream);border-left:0;border-right-width:12px}
-#say button{display:block;margin-top:8px;background:var(--hot);color:#260b04;min-height:44px}
-#say.pop{animation:pop .3s}
-@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.03)}}
-.bt{animation:swish 3.4s ease-in-out infinite;transform-origin:182px 108px;pointer-events:none}
-@keyframes swish{0%,100%{transform:rotate(-7deg)}45%{transform:rotate(9deg)}60%{transform:rotate(4deg)}75%{transform:rotate(11deg)}}
-.breath{animation:breath 3s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes breath{50%{transform:scaleY(1.035)}}
-#boss.purr{animation:purr .12s linear 10}
-@keyframes purr{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
-</style>
-<header><h1>Miezsweeper</h1><div class="stat"><span id="time">0:00</span><span id="total" aria-label="Gesammelte Fische"></span><button id="menu" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></header>
-<main><section class="play">
-<div class="top"><svg id="boss" viewBox="0 0 220 130" role="button" tabindex="0" aria-label="Oberkater streicheln"></svg><div id="say" aria-live="polite"></div></div>
-<style>
-#frame{position:relative;padding:12px;border-radius:20px;background:linear-gradient(#c17d49,var(--wood) 30%,var(--wood2));box-shadow:0 10px 0 #0005,inset 0 2px 0 #ffffff55}
-#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-radius:9px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--ink);border:2px solid var(--ink)}
-.c{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1;cursor:pointer;background-color:var(--k);background-image:var(--p);background-size:var(--s,auto);border:0 solid var(--ink);animation:lay .45s backwards;animation-delay:calc(var(--d)*28ms)}
-@keyframes lay{from{transform:scale(0) rotate(-25deg);opacity:0}}
-.c::after{content:"";position:absolute;inset:0;border-right:1.5px dashed #2b1d1a55;border-bottom:1.5px dashed #2b1d1a55;pointer-events:none}
-.c.r{border-right-width:3px}.c.b{border-bottom-width:3px}.c.r::after{border-right:0}.c.b::after{border-bottom:0}
-.c:focus-visible{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px var(--ink)}
-@media(hover:hover){.c:hover{filter:brightness(1.1)}}
-.x{position:absolute;inset:29%;pointer-events:none}.x path{stroke:var(--ink);stroke-width:17;stroke-linecap:round;fill:none;stroke-dasharray:130;animation:sew .22s backwards}.x path+path{animation-delay:.1s}
-.x.auto{opacity:.42;inset:35%}
-@keyframes sew{from{stroke-dashoffset:130}}
-.cat{position:absolute;inset:-7% 3% 2%;overflow:visible;pointer-events:none;z-index:2;animation:land .5s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
-@keyframes land{0%{transform:translateY(-130%) scale(.75,1.3)}45%{transform:translateY(0) scale(1.3,.65)}70%{transform:translateY(-14%) scale(.92,1.1)}}
-.cat.go{animation:off .45s forwards}
-@keyframes off{30%{transform:translateY(-35%) rotate(-12deg)}to{transform:translate(120%,60%) rotate(80deg) scale(.2);opacity:0}}
-.tail{transform-origin:72px 88px;animation:tail 1.6s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
-.eyes{transform-origin:50px 41px;animation:blink 4.2s infinite;animation-delay:var(--b,0s)}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+#app{min-height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 8px) 16px calc(var(--sb) + 12px);align-items:center}
+header{width:100%;max-width:600px;display:flex;align-items:center;gap:8px}
+header div{flex:1}h1{font-size:clamp(21px,6.1vw,38px);line-height:1;white-space:nowrap}header p{font-weight:800;font-size:14px}
+#shopb{display:flex;gap:6px;align-items:center;font-size:19px}#menu{width:48px;padding:0;display:grid;place-items:center}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;width:min(100%,600px,max(322px,calc(100dvh - var(--st) - var(--sb) - 398px)))}
+.top{display:flex;align-items:flex-end;gap:4px;min-height:clamp(124px,20dvh,178px);position:relative;z-index:2}
+#hero{flex:none;width:clamp(116px,33%,178px);margin-bottom:-9px;cursor:pointer}
+.mouse{display:block;width:100%;overflow:visible}
+#say{position:relative;flex:1;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:9px 13px;margin-bottom:22px;font-size:15px;line-height:1.3;font-weight:800}
+#say::before,#say::after{content:"";position:absolute;left:-15px;bottom:18px;border:9px solid transparent;border-right:14px solid var(--ink);border-left:0}#say::after{left:-9px;bottom:20px;border-width:7px;border-right:11px solid #fff;border-left:0}
+#say button{display:block;margin-top:7px;background:var(--red);color:#fff;min-height:44px;font-size:16px}
+.pop{animation:pop .3s}@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}}
+.tl{transform-origin:138px 170px;animation:tl 2.6s ease-in-out infinite}@keyframes tl{50%{transform:rotate(9deg)}}
+.hd{transform-origin:100px 122px;animation:hd 4s ease-in-out infinite}@keyframes hd{50%{transform:rotate(-2.5deg) translateY(1px)}}
+.ey{transform-origin:100px 76px;animation:bl 4.4s infinite}@keyframes bl{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.06)}}
 .pu{transform:translate(var(--lx,0),var(--ly,0));transition:transform .12s}
-.joy,.mad,.yawn{display:none}
-.bad .cat{animation:shake .4s infinite}.bad .mad{display:block}.bad .smile{display:none}.bad .tail{animation-duration:.25s}
-.bad{box-shadow:inset 0 0 0 5px #d3200f}
-@keyframes shake{25%{transform:translateX(-4%) rotate(-4deg)}75%{transform:translateX(4%) rotate(4deg)}}
-.i-yawn .yawn{display:block}.i-yawn .smile,.i-yawn .eyes{display:none}.i-yawn .joy{display:block}.i-yawn .head{animation:nod 1.3s}
-@keyframes nod{40%{transform:translateY(-5px) rotate(-5deg)}}.head{transform-origin:50px 60px}
-.i-hop .cat{animation:hop .6s}.i-tilt .head{animation:tilt 1.3s}
-@keyframes hop{30%{transform:translateY(-34%) scale(.94,1.1)}60%{transform:scale(1.15,.85)}}
-@keyframes tilt{25%,75%{transform:rotate(17deg)}}
-.won .cat{animation:dance .7s ease-in-out infinite;animation-delay:calc(var(--n)*90ms)}.won .eyes{display:none}.won .joy{display:block}
-@keyframes dance{0%,100%{transform:rotate(-9deg)}25%{transform:translateY(-26%) scale(.95,1.1)}50%{transform:rotate(9deg) scale(1.08,.92)}75%{transform:translateY(-26%) scale(.95,1.1)}}
-.won .x{opacity:0;transition:opacity .4s}
-.focus{z-index:1;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 7px #fff}
-.out{animation:out .7s infinite alternate}@keyframes out{to{filter:brightness(.55)}}
-.fly{position:absolute;pointer-events:none;z-index:9;font:800 20px "Baloo 2",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke;transform:translate(-50%,-50%);animation:fly 1s forwards;white-space:nowrap}
-@keyframes fly{to{transform:translate(-50%,-190%) rotate(-7deg);opacity:0}}
-.rain{position:fixed;top:-60px;z-index:20;pointer-events:none;width:38px;animation:rain var(--t) linear var(--w) forwards}
-@keyframes rain{to{transform:translate(var(--dx),calc(100vh + 120px)) rotate(var(--ro))}}
-.stroll{position:fixed;bottom:0;left:-170px;width:150px;z-index:21;pointer-events:none;animation:stroll 7s linear forwards}@keyframes stroll{to{transform:translateX(calc(100vw + 340px))}}
-.stroll svg{overflow:visible;display:block;animation:bob .35s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px)}}
-.leg{animation:leg .35s ease-in-out infinite alternate;transform-origin:50% 0;transform-box:fill-box}.leg.o{animation-direction:alternate-reverse}@keyframes leg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-#hint{background:var(--hot);color:#260b04}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.opts button{background:#0008;color:var(--cream);font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;padding-inline:8px}
-.opts i{flex:none;width:34px;height:20px;border-radius:10px;background:#ffffff44;position:relative;transition:.2s}.opts i::after{content:"";position:absolute;inset:3px auto 3px 3px;width:14px;border-radius:50%;background:#fff;transition:.2s}
-[aria-pressed=true] i{background:var(--hot)}[aria-pressed=true] i::after{transform:translateX(14px)}
-.nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:16px}
-.nav b{font-size:20px}.nav button{font-size:24px;line-height:1;padding:0}
+.hap,.sad{display:none}.joy .hap,.sadm .sad{display:block}.joy .ey,.joy .nm,.sadm .nm{display:none}
+.joy .mouse{animation:jump .55s ease-in-out infinite}@keyframes jump{0%,100%{transform:scale(1.06,.94)}50%{transform:translateY(-16px) rotate(4deg) scale(.97,1.05)}}
+.sadm .hd{animation:no .7s ease-in-out infinite}@keyframes no{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.squeak .mouse{animation:jump .35s 2}
 </style>
-<div id="frame"><div id="board" role="grid" aria-label="Spielfeld"></div></div>
-<div class="nav"><button id="prev" aria-label="Voriges Level">‹</button><button id="lvl"></button><button id="next" aria-label="Nächstes Level">›</button></div>
-<div class="tools"><button id="undo">Zurück</button><button id="hint">Hinweis</button><button id="reset">Neu legen</button></div>
-</section>
+<div id="app"><header><div><h1>AGENT 00CHEESE</h1><p>No Cheese left behind</p></div><button id="shopb" aria-label="Laden"></button><button id="menu" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button></header>
+<main><div class="top"><div id="hero" role="button" tabindex="0" aria-label="Agent 00Cheese kitzeln"></div><div id="say" aria-live="polite"></div></div>
 <style>
-.side{width:100%;max-width:600px;display:grid;gap:24px}h2{font-size:24px;line-height:1.1;margin-bottom:12px}
-#tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-#tiers button{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;text-align:left;line-height:1.15;padding:6px 10px;background:#0006;color:var(--cream)}
-#tiers small{display:block;font:700 13px/1.3 Nunito,sans-serif}#tiers svg{width:44px;overflow:visible}
-#tiers [aria-pressed=true]{background:var(--cream);color:var(--ink)}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin-top:14px}
-#grid button{padding:2px 0;min-height:48px;background:#0006;color:var(--cream);line-height:1;border-radius:12px}
-#grid .done{background:#f6c445;color:var(--ink)}#grid [aria-current]{outline:3px solid #fff;outline-offset:1px}
-#grid span{display:flex;justify-content:center;height:9px;margin-top:3px}#grid span:empty{display:none}#grid svg{width:14px}
-.rules{display:grid;gap:12px}.rules div{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center}.rules svg{width:76px;border-radius:8px;display:block}
-.how{margin-top:14px}
+#frame{position:relative;padding:13px;border-radius:18px;background:#3b2a33;border:3px solid var(--ink);box-shadow:0 9px 0 #a96f00,inset 0 3px 0 #ffffff2e}
+#frame::before,#frame::after{content:"";position:absolute;bottom:-9px;width:34px;height:15px;border-radius:5px;background:#e9e2d2;border:3px solid var(--ink);left:17%;z-index:3}#frame::after{left:auto;right:17%}
+#frame.hit{animation:hit .45s}@keyframes hit{20%{transform:translateX(-9px) rotate(-1deg)}45%{transform:translateX(8px) rotate(1deg)}70%{transform:translateX(-5px)}}
+#board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-radius:7px;overflow:hidden;touch-action:none;background:var(--ink);border:2px solid var(--ink)}
+.c{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1;cursor:pointer;background:color-mix(in srgb,var(--k),#3a1030 42%);border:0 solid var(--ink);animation:lay .4s backwards;animation-delay:calc(var(--d)*24ms)}
+@keyframes lay{from{transform:rotateX(90deg);opacity:0}}
+.c::before{content:"";position:absolute;inset:1px;border-radius:13%;background:var(--p) center/68% no-repeat,linear-gradient(160deg,#ffffff3d,#fff0 45%,#3a103018),var(--k);box-shadow:inset 0 2px 0 #ffffff6b,inset 0 -3px 0 #3a10302e}
+.c::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3}
+.c.r{border-right-width:var(--w,4px)}.c.b{border-bottom-width:var(--w,4px)}
+.c:focus-visible::after{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px var(--ink)}
+.trap,.piece{position:absolute;pointer-events:none;overflow:visible}
+.trap{inset:13%}.mk{animation:set .2s}@keyframes set{from{transform:scale(1.7) rotate(14deg);opacity:0}}
+.trap.auto{opacity:.4;inset:24%}
+.trap.snap{inset:5%;animation:snap .45s cubic-bezier(.3,1.6,.5,1)}@keyframes snap{0%{transform:scale(.4) translateY(40%)}40%{transform:scale(1.35) translateY(-30%) rotate(-12deg)}}.c.x3::before{filter:saturate(.5) brightness(.72)}
+.piece{inset:9%;z-index:2;animation:rise .55s cubic-bezier(.3,1.5,.5,1)}@keyframes rise{0%{transform:scale(0) rotate(-50deg)}55%{transform:scale(1.3) rotate(8deg)}}
+.piece.go{animation:gone .3s forwards}@keyframes gone{to{transform:translateY(-70%) scale(.1);opacity:0}}
+.focus::after{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 6px #fff}.out{animation:out .65s infinite alternate}@keyframes out{to{filter:brightness(.5)}}
+.fly{position:absolute;pointer-events:none;z-index:9;font:400 24px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke;transform:translate(-50%,-50%);animation:fly 1.1s forwards;white-space:nowrap}@keyframes fly{to{transform:translate(-50%,-190%) rotate(-7deg);opacity:0}}
+#runner{position:absolute;z-index:8;pointer-events:none;width:24%;left:0;top:0;filter:drop-shadow(0 4px 0 #0005)}#runner .mouse{animation:jump .3s ease-in-out infinite}
+.rain{position:fixed;top:-60px;z-index:20;pointer-events:none;width:36px;animation:rain var(--t) linear var(--w) forwards}@keyframes rain{to{transform:translate(var(--dx),calc(100vh + 120px)) rotate(var(--ro))}}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:20px;gap:6px}
+#lives{display:flex;gap:4px}#lives svg{width:30px}#lives .no{opacity:.28;filter:grayscale(1)}#lives .ouch{animation:hit .4s 2}
+.nav{display:flex;align-items:center;gap:4px}.nav button{min-height:44px}.nav .a{width:44px;padding:0;font-size:24px;line-height:1}#lvl{background:none;border:0;box-shadow:none;padding:0 4px;font-size:18px}
+#found{justify-self:end;font-size:20px;white-space:nowrap}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.tools button{line-height:1.05;padding:5px 4px}.tools small{display:block;font:800 13px/1.3 Nunito,sans-serif}
+#hint{background:var(--red);color:#fff}
+@media(max-width:440px){#frame{padding:7px;margin-inline:-8px}#frame::before,#frame::after{bottom:-11px}.row{gap:3px}.nav{gap:2px}#lives{gap:2px}#lives svg{width:24px}#lvl{font-size:16px;padding:0 2px}.nav .a{width:38px}#found{font-size:18px}}@media(max-height:720px){.top{min-height:104px}#hero{width:96px}#say{margin-bottom:12px;padding:6px 11px;font-size:14px}#say button{margin-top:4px}.row{margin-top:15px}.tools{margin-top:5px}}@media(max-width:380px){#say{font-size:14px}}
 </style>
-<section class="side" id="sheet" inert aria-label="Menü"><div class="bar"><h2>Level</h2><button id="close">Fertig</button></div><div><div id="tiers"></div><div id="grid"></div></div>
-<div><h2>Einstellungen</h2><div class="opts"><button id="auto" aria-pressed="false"><i></i>Kreuze automatisch</button><button id="snd" aria-pressed="true"><i></i>Miau-Geräusche</button><button id="hap" aria-pressed="true"><i></i>Vibration</button><button id="wipe">Fortschritt löschen</button></div></div>
-
-<div><h2>So geht’s</h2><div class="rules" id="rules"></div>
-<p class="how">Tippen: Kreuz, dann Katze, dann leer. Ziehen setzt viele Kreuze auf einmal. Ohne Hinweis gibt es drei Fische, mit ein bis zwei Hinweisen zwei, sonst einen.</p></div>
-<div class="priv"><h2>Datenschutz</h2><p>Miezsweeper sammelt keine Daten. Kein Konto, keine Werbung, kein Tracking, keine Internetverbindung nötig. Spielstand und Einstellungen liegen nur auf deinem Gerät. Sie können in der Gerätesicherung enthalten sein, die du selbst eingerichtet hast.</p><p><a id="lpriv" target="_blank" rel="noopener">Vollständige Datenschutzerklärung</a></p><p><a id="lhelp" target="_blank" rel="noopener">Hilfe und Kontakt</a></p></div></section></main>
+<div id="frame"><div id="board" role="grid" aria-label="Lageplan"></div></div>
+<div class="row"><div id="lives" role="img"></div><div class="nav"><button class="a" id="prev" aria-label="Vorige Mission">‹</button><button id="lvl"></button><button class="a" id="next" aria-label="Nächste Mission">›</button></div><div id="found" class="big"></div></div>
+<div class="tools"><button id="undo">Zurück</button><button id="hint"></button><button id="sniff"></button></div></main></div>
 <style>
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
-body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;padding:var(--st) 0 var(--sb);background-size:100% 100%}
-header{width:100%;max-width:600px;padding-top:8px}main{display:flex;flex:1;width:100%;padding-block:0 12px;justify-content:center;align-items:stretch;min-height:0}
-.play,.play:is(*){display:flex;flex-direction:column;justify-content:space-evenly;justify-self:auto;width:min(100%,600px,calc(100dvh - var(--st) - var(--sb) - 318px))}
-.top{min-height:clamp(118px,19dvh,170px)}.nav{margin-top:20px}.tools{margin-top:14px}
-#menu{background:#0006;color:var(--cream);width:48px;padding:0;display:grid;place-items:center}.stat{align-items:center}
-#lvl{background:none;box-shadow:none;color:var(--cream);font-size:20px}
-.side,.side:is(*){position:fixed;inset:0;z-index:30;max-width:none;align-content:start;overflow-y:auto;overscroll-behavior:contain;display:block;background:var(--wall);padding:0 max(16px,calc(50vw - 300px)) calc(var(--sb) + 32px);transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s}
-.side.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
-.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--wall);padding:calc(var(--st) + 10px) 0 10px}.side>div+div{margin-top:32px}.side>.bar+div{margin-top:6px}.bar h2{margin:0;font-size:28px}
-.side .opts{margin:0}#wipe{color:#ffc2b3}.priv p{font-size:15px}.priv a{color:#ffc2b3}
-@media(max-height:620px){#say{font-size:14px;padding:8px 12px;margin-bottom:18px}}
+.sheet{position:fixed;inset:0;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);padding:0 max(16px,calc(50vw - 320px)) calc(var(--sb) + 32px);transform:translateY(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1),visibility 0s .3s}
+.sheet.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.bar{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;background:var(--paper);padding:calc(var(--st) + 10px) 0 10px}.bar h2{flex:1;font-size:28px}
+.sheet h2{font-size:25px;line-height:1.1}.sec{margin-top:28px}.sec h2{margin-bottom:10px}
+#tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tiers button{text-align:left;line-height:1.1}#tiers small{display:block;font:800 13px/1.35 Nunito,sans-serif}#tiers [aria-pressed=true]{background:var(--ink);color:var(--cheese)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:9px;margin-top:14px}#grid button{padding:0;min-height:48px;line-height:1}#grid .done{background:var(--cheese)}#grid [aria-current]{background:var(--ink);color:#fff}#grid span{display:flex;justify-content:center;gap:3px;margin-top:3px}#grid i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts button{font-size:15px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:8px}.opts i{flex:none;width:36px;height:21px;border-radius:11px;background:#241a2444;position:relative}.opts i::after{content:"";position:absolute;inset:3px auto 3px 3px;width:15px;border-radius:50%;background:#fff;transition:.2s}[aria-pressed=true] i{background:var(--red)}[aria-pressed=true] i::after{transform:translateX(15px)}
+#wipe{color:var(--red)}.rules{display:grid;gap:12px}.rules div{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.rules svg{width:84px;border-radius:8px;display:block;border:2px solid var(--ink)}.sec a{color:#a81c12;font-weight:800}
+#stage{position:relative;height:250px;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,#ffc62e 0 15deg,#ffb60a 15deg 30deg);display:grid;place-items:end center}#stage::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:#8c4a2f;border-top:3px solid var(--ink)}#stage div{width:182px;z-index:1;margin-bottom:8px}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 8px}#cats button{flex:none;min-height:44px}#cats [aria-pressed=true]{background:var(--ink);color:var(--cheese)}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px}.it{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:8px 10px 12px;text-align:center;display:flex;flex-direction:column;cursor:pointer}.it.on{background:#ffe9a3}.it .mouse{width:96px;margin:0 auto}.it b{font:400 17px/1.15 "Lilita One",sans-serif;margin:4px 0 8px}.it button{width:100%;margin-top:auto;font-size:16px}.it .buy{background:var(--red);color:#fff}
 </style>
+<section class="sheet" id="sheet" inert aria-label="Menü"><div class="bar"><h2>Missionen</h2><button data-x>Fertig</button></div><div id="tiers"></div><div id="grid"></div>
+<div class="sec"><h2>Einstellungen</h2><div class="opts"><button id="auto"><i></i>Fallen automatisch</button><button id="snd"><i></i>Geräusche</button><button id="hap"><i></i>Vibration</button><button id="again">Mission neu starten</button><button id="wipe">Alles löschen</button></div></div>
+<div class="sec"><h2>So geht’s</h2><div class="rules" id="rules"></div></div>
+<div class="sec"><h2>Datenschutz</h2><p>Dein Spielstand liegt nur auf deinem Gerät. Keine Werbung, kein Konto, kein Tracking. Käse verdienst du nur im Spiel, echtes Geld gibt es hier nicht auszugeben.</p><p style="margin-top:10px"><a id="lpriv" target="_blank" rel="noopener">Vollständige Datenschutzerklärung</a></p><p style="margin-top:10px"><a id="lhelp" target="_blank" rel="noopener">Hilfe und Kontakt</a></p></div></section>
+<section class="sheet" id="shop" inert aria-label="Laden"><div class="bar"><h2>Agentenausstatter</h2><span class="big" id="purse" style="font-size:22px"></span><button data-x>Fertig</button></div><div id="stage"><div id="model"></div></div><div id="cats"></div><div id="items"></div></section>
 <script>{
-// ---------- Spiellogik: 8×8, je Zeile/Spalte/Farbe eine Katze, nie direkt nebeneinander ----------
-const N = 8, ALL = [...Array(N * N).keys()];
+// ---------- Spiellogik: N×N, je Zeile/Spalte/Farbe eine Katze, nie direkt nebeneinander ----------
+let N, ALL, NEAR; // Feldgröße je Stufe, alle Felder, Tabelle "gleiche Zeile, gleiche Spalte oder direkt daneben"
 const rowOf = i => i / N | 0, colOf = i => i % N;
-const touch = (a, b) => a !== b && Math.abs(rowOf(a) - rowOf(b)) < 2 && Math.abs(colOf(a) - colOf(b)) < 2;
-const clash = (g, a, b) => a !== b && (rowOf(a) === rowOf(b) || colOf(a) === colOf(b) || g[a] === g[b] || touch(a, b));
+function setSize(n) {
+  if (N === n) return;
+  N = n; ALL = [...Array(n * n).keys()]; NEAR = new Uint8Array(n ** 4);
+  for (const a of ALL) for (const b of ALL) { const r = Math.abs(rowOf(a) - rowOf(b)), c = Math.abs(colOf(a) - colOf(b)); if (a !== b && (!r || !c || (r < 2 && c < 2))) NEAR[a * n * n + b] = 1; }
+}
+const clash = (g, a, b) => a !== b && (NEAR[a * ALL.length + b] === 1 || g[a] === g[b]);
 
-// Findet bis zu `max` Lösungen (Liste von Spalten je Zeile)
+// Findet bis zu `max` Lösungen (Liste von Spalten je Zeile). Nimmt immer die Zeile, Spalte oder Farbe mit den wenigsten freien Feldern.
 function solutions(g, max = 2) {
-  const out = [], p = [];
-  (function go(r, cols, cs) {
-    if (r === N) { out.push([...p]); return; }
-    for (let c = 0; c < N && out.length < max; c++) {
-      const k = g[r * N + c];
-      if (cols >> c & 1 || cs >> k & 1 || (r && Math.abs(p[r - 1] - c) < 2)) continue;
-      p[r] = c; go(r + 1, cols | 1 << c, cs | 1 << k);
+  const out = [], units = unitsOf(g).map(u => u.cells), see = ALL.map(i => ALL.filter(j => clash(g, i, j))), mine = ALL.map(() => []), free = new Uint8Array(N * N), full = new Uint8Array(units.length), p = [];
+  units.forEach((c, u) => c.forEach(i => mine[i].push(u)));
+  (function go(left) {
+    if (!left) { out.push([...p]); return; }
+    let best = null, few = 1e9;
+    for (let u = 0; u < units.length; u++) { if (full[u]) continue; let n = 0; for (const i of units[u]) if (!free[i]) n++; if (n < few) { few = n; best = units[u]; if (!n) return; } }
+    for (const i of best) {
+      if (free[i] || out.length >= max) continue;
+      for (const j of see[i]) free[j]++; for (const u of mine[i]) full[u] = 1; p[rowOf(i)] = colOf(i);
+      go(left - 1);
+      for (const j of see[i]) free[j]--; for (const u of mine[i]) full[u] = 0;
     }
-    p.length = r;
-  })(0, 0, 0);
+  })(N);
   return out;
 }
 
@@ -200,444 +170,477 @@ function nextStep(g, units, s, maxLevel = 4) {
   return null;
 }
 
-// ---------- Level: je 64 Ziffern = Farbe je Feld, pro Stufe von leicht nach schwer sortiert ----------
+// ---------- Level: ein Zeichen = Farbe je Feld (0–9, a), pro Stufe von leicht nach schwer ----------
 const LEVELS = [
-  ['0000221102222111422224114422447444434474464444444644444456664444',
-   '4202222222022222222222212222251122222777332777772227777722277666',
-   '2003344420003441223334443333544433333474333334443333444436334444',
-   '3555555545555555454505554445555144444222444442224446722244777722',
-   '5577766657777766577777223370022213330222333002003330000433000000',
-   '3222111133221111334411113333311033735111333351113333311133333166',
-   '3331666633333626333336263034422600444222000772220507772207777722',
-   '5555400055552000555522002222220162222211622223117222222277222222',
-   '4344444443444400444444442224444422154444221144741211166611111666',
-   '1117774400177444111771441111114611111111112111113335111133351111',
-   '3222222272222552772222517777771177777771770476667774446677744446',
-   '3334477134444411444451114444541122445411244444112240001144400061',
-   '5556777455567777555777775557777752177777221777772333330022333330',
-   '7777336677722266472222667722222600000222010000221110005211111000',
-   '1003333311166363111766631666666611646666144446662444446644444566',
-   '0033333700000077100000070000555700000000000044440000002406000222',
-   '3666622233666622333362213355552533555555375555554445550044455555',
-   '4441555266415522661122221111322211111222711112221111222211111220',
-   '2222221125522277252262775522777752247777503333370003333300333333',
-   '2225000622255000222255502222555572235555722333553333311133433311',
-   '5544444454444444747444447470333374701336777013667772666672226666',
-   '6000001060700000607770036007333366777422777444447777744475777444',
-   '4444555234444422344444444444444400444414700064447700664070000000',
-   '4444433574444335444333351144432211440022114110001111111011116111',
-   '7444333377773333777733357777773677772266777776667711766670017666',
-   '7777222277774222777766627316666273166662511166661111666611111600',
-   '3335333333333433333333333633332236333333363337733110007733300777',
-   '1111333311110337114443371111777722177677222666662222666655266666',
-   '1111333312111333441111334411670344466777446677774466675544466777',
-   '5555511155555511000554440444447304444443064444436664444326644443',
-   '7770000017700000171600001116652211116222331166223311662433111224',
-   '1111110011111111552211113521111155557741555555455555555555565555',
-   '7111777577777775747777557422333574233355442233554442233640422666',
-   '3367777733676606336666666666664566666444666444441666644412264444',
-   '6664666666666636265556332255555355555557155557771555570700000007',
-   '2222223322222131222211110254411502555555555555575555555555665555',
-   '0000714400017144211111442221116422213344222233442222244452224444',
-   '1115555511155556111155560011155600002552777222227742222277422332',
-   '4440000044441120444522224445222244422222333222223362222732222227',
-   '2277777727777767177177671111666511111555111135554113355511100005',
-   '5553333455555533755533337233336372333366771003667700036677003336',
-   '4440001144404444744444447444444424444443224444432222455366625553',
-   '7744455277774455771155550115566501135565011366663333666633666666',
-   '6676666066766000566660006666110066633112666333326333333364333333',
-   '4666777246777777467777516637775166333751633331116333111163301111',
-   '3311111133131111333361513377665033377770277777004444740044444444',
-   '4444444014444440144444445544444422244466222744332227433327777333',
-   '6666633366646333155442231555455515555555555555555000755550007755',
-   '3344222244442222444444254444744441147744116444446664000066440000',
-   '0000633300066363440066634000026344050222444552214445522244777222'],
-  ['0007771100774441666761126667322266663222666332236665522266665422',
-   '0002225203322222332222223332222213372727454477764544676644416666',
-   '3366622233364452311144523444445730444777304777770044777744447777',
-   '0000011102222217002222775062227700117777606157776663447766634444',
-   '7766114477671114777711447771015527770153200000330226600000360000',
-   '7775566677755462777345407733342277322222712222221211112211111102',
-   '2111000025110777255444112222341752223444555444475554447655546466',
-   '6766360067666611666666414466665543665555431555553312255533425555',
-   '2511110055511150455255534422555544262553446227554447233544666235',
-   '0000332600003322000552220011116203311112041111117477111177771111',
-   '0054446610055662000555621000536600000332100033331443377744444447',
-   '0045111004451111555511110055111133555111655557336545577344422277',
-   '1111000711110077111111121336111213361222133333223333522433555244',
-   '6644444464444455334444553224725533347222333227223332220132022201',
-   '2444447712344777533433333331113356661333566113736666660066666600',
-   '0055513370051133705543337055433277444322674233226742232266622222',
-   '1111777411167744136674445560704455444442444444224444422244434222',
-   '5522222255550227515000375150000755404000544440063444000044400066',
-   '5666000055666700511667775166333752622333422233334222223344233333',
-   '3333335333373223333722621666226600042466000426661155666651566666',
-   '7777666672777666442006664443360111330111413311115411111155111111',
-   '0333111405551144555511445555111177755611777666217776662277777777',
-   '2233377722277155222751552226555126660011214000111114001111170015',
-   '0000055500000055404405554444665544433315243333112311333322711773',
-   '0063556600555666445555164445255644442216734442667722466677244266',
-   '6660000066100002161102221135422211353222443332207433332074235500',
-   '0000022250222221522224117774444177747444444774334666744344466642',
-   '7477333374433322444311524444115544444466444446660044226644442666',
-   '3222211133222111355111145555510145555500555500705556607755550007',
-   '3355655535555752777777221117772266677774606777740066777777777777',
-   '1777733337177733337722333347203333577030335570663356466666666666',
-   '1111177711111117611111776113342201134442011344440013454400133544',
-   '2222233522262365000666654406666577066666777666667777666677776116',
-   '0022161620226116222211117772241177754444775544117755451133555511',
-   '4454227744442274434422741444444411144444166640031166666466666653',
-   '1110006611116663113333331223333312337773144577375555777745157377',
-   '4555266644552266443122264111222247702202400020004400000040000003',
-   '7113332511133325111322221112722211777402177114027667774466667444',
-   '4444400441144044200444432266644443466444444474445444744444544444',
-   '6222222351122263112222331122222011554477622557706255777722246777',
-   '3311777533117755001125554422255642426555424255564400555544455555',
-   '0001122210011222111222221312222215122422151774251666752366777333',
-   '2333735522337375233777754226754142666111206666650006066600000666',
-   '3333222271332224714440227174000276600100776600007755000077500000',
-   '1636524411333244113332240000377200000772000007720000007205600070',
-   '0005111300051133405511334404533377043333227623332222263311116633',
-   '3335777735551172333111223221212222222222022224220006642206664422',
-   '1667514166366111166655153363001533332005733320003332222073324400',
-   '1223335512423555444435551144445516777555160075551600000560000005',
-   '3433555534433005333337773333772230552222555552225515222651152666'],
-  ['6662116100325114033521143333222233122221311222164000227660222447',
-   '3555200052555003725576336646444066444440764444406644331166441100',
-   '0000001500011515006555550015552200155222644475223447722263477060',
-   '4066111740615557326666632222006322222422222222527772222277722244',
-   '4440777223771172237771714430111144401111550011110077666506666666',
-   '0000115500102225000032770000377755553367445556675555566755552116',
-   '4711113347721133666211571660055566771555660055556000555543055555',
-   '6601111111655515666052256000555566645552666443336444443333444477',
-   '1122557712155077311150763555606654466666444766664476616644466116',
-   '0007616644466111464666166666666655266666552666572256633322553333',
-   '4444440400444434000453300000033010101200701111167200666622001165',
-   '1110666111011666115516661511166651120067445237772253375722533355',
-   '3366776753666767666647752666773306664033661116626111156333333551',
-   '3006661533466772334664422066644144401444400004440000064775066644',
-   '3000007730033777430036664000006614111116141132261111222611111556',
-   '4442222254422221555332615500333333033771333333774633333755633337',
-   '2223337722263337626655716666611166666664006664111066661405566444',
-   '0777775507775555311737256440322544037333660172137751111127011111',
-   '3333077733334477363342273336444777265447777744576717155711111077',
-   '6666666227664666670544666100445511155555113555555135555551337555',
-   '7775500077755111777555117555553111162622111221232222112322241144',
-   '4111106044411066744171662756666657573366555336665233333555353333',
-   '1000725513447722114477554444755564444424344444443346664634466666',
-   '0677770306655553222242512222724166777657622777331122222333332222',
-   '1110000611101000111000061177022431177744666777443333004435357744',
-   '1131144211111444331114440361144400617744501174440566664655566662',
-   '3331111433341144334116653333555570333522770002220000002200000022',
-   '0066116005611110006111115511611176551344772003337733003373333032',
-   '5547775555545755450775554407055542200511113300413133664111166644',
-   '4525500055550000662500006666207066333343666333774733333341133333',
-   '5550000015500000110000001100063211444662216666167666066677663666',
-   '3233102222322055721120077715467777166777471116774741167741116447',
-   '7111466677114466574444005554444235534442555544475555762255555222',
-   '3333347633333176344327764444216644442666452226664452766144044001',
-   '5566000156172011561230775553347153334477555334445555444463554444',
-   '0000334505021365250011645550111455571111551711116624411166241111',
-   '6666111106661111066611110055517100577474063774743662444436112444',
-   '3333222133312211776111116711111167613001611145116666551122465511',
-   '3433333234336622333366223332112232321121500211100005122000000727',
-   '7222555577255555772255227755455333533556111445661204006622040063',
-   '7772144477741444777444547777455077744430225544332667771366667333',
-   '3377722277767712333772115553344651133444511134443111304033116600',
-   '0437111160677111602211666622244407722444057324440253744422223444',
-   '3333362233007200300117253111755611111776001617761166662606650544',
-   '0033774423335771201355512013332234433333333336367776666677766666',
-   '4477232444777044447760144444664444440600414444552221115622211053',
-   '4444002224440000243002227403021276300112067575554455000055555000',
-   '7777444470774444057744455555544176524614262266614237776642377666',
-   '0074755130447751337775111124355126643771666441774464444406444444',
-   '0011333524413335144066556176666617766666177746662554466677222666'],
-  ['0002200455000004000000040660000266300032661122326667222265672425',
-   '6333116677111107771114437655555575555550715555557120025511220005',
-   '5552266055526646551267465531444456363444333674467776344454733330',
-   '5456111255143200556777156677731576773555777744557777745577722455',
-   '7222555577231155770063557777735514475555544577155555570566655355',
-   '4226333222463333222223332772273527726777771227757710075577607770',
-   '4411660144132267444455674444466644464666774676666225066644000003',
-   '2214444422211154222775546233745422277444333336403333300033333000',
-   '2444607722742577673544176535444465344451553444443104433371345222',
-   '5655553355445554544377775550730755445406552214465266045552260155',
-   '3033110030111107000417070000752200007522500212220006112540000665',
-   '6666336606663366666120366666133266466636664576723444077733417052',
-   '0000775700305577202000052000000400033541040336100443033004460000',
-   '2222441122144110700445107703453000033330303333333333634433335644',
-   '1722110155211101577564625555643555563333555003435555333355500613',
-   '5501766655511613555121165554221454570314547177165771111611777616',
-   '6666533266663330006633400066377602666333766664146664155564441755',
-   '7755503375351033753337337733373762533777651177776552277477434744',
-   '6666004074633377736331120335362701363662111166621165552255155222',
-   '1561145111111221411110014001170626511556551177773331117453311114',
-   '3326564457361364556613645526666435215554622144445611444251170044',
-   '7773111177731110371111112777671177744733662244332214443322042535',
-   '7777277015377775151277771553477715555777333357740046567702455777',
-   '0666644766666647676664437766644476663455775400662551661115552612',
-   '1744701111167771111166661111101561307015333040126111001261100022',
-   '7770333577667330337775303347772237274122777122223777150133711001',
-   '6777777161277751612210053322665500646144111264446602644466662444',
-   '3322773313440146777334466156663315566640155666110041151155410551',
-   '7225710026731155533131565511410551116125555662245156665515521155',
-   '6170377765772003577002734670117366111111411161112726651177775111',
-   '4643422242233325333332613363316100335566075155160745511454411126',
-   '6714425567111525611115435155143355555537555535555500655755066665',
-   '0222221155222221543240415543777757552117622224112222261525226666',
-   '7127004477274404447423231555222310005555600005506060051066000011',
-   '4013331122111110231557772335577701115276477174764477744057711550',
-   '0000667330006623000706624000033300001333110113330105223365622664',
-   '6355577755555557555355552355443120055533220055552221557122203006',
-   '4666666246666066057666041576603411763040111730421100504412000004',
-   '1522764615206666455555660035566603355555022255552255550741555557',
-   '7337777766577000665566143352541177555111622555556255555265533555',
-   '4455534176433341666334447633113476666644666265442260611424607551',
-   '4433316544033355022066666406375666716666747666667774226677665244',
-   '1222223322225244162222441555524477666444777664447777064177770611',
-   '6444460077614554611145446151114611711334113333373333337213322377',
-   '0215500001550000005555447225500472725204367724041617234011175543',
-   '5131144451173722557277255577722555254455250505521143333217433662',
-   '7177340016772444063722215636772566664656166666561266665677666677',
-   '7220600122110002743444025531112244437722444647270466666666646666',
-   '0065277044051544445557734255552622555572566555025637110255776700',
-   '6666333066663333666662006666625016441100774414402774444427744445']];
-const TIERS = [['Kätzchen', 'leicht'], ['Stubentiger', 'mittel'], ['Streuner', 'schwer'], ['Säbelzahn', 'extrem']];
-const dot = (c, r, s) => [`radial-gradient(circle,${c} ${r}px,transparent ${r + .7}px)`, `${s}px ${s}px`];
-const FABRIC = [
-  ['Rot', '#f0654f', ...dot('#ffd9c9', 2, 13)],
-  ['Gelb', '#f8c63f', 'repeating-linear-gradient(45deg,#fff3 0 5px,transparent 5px 11px)'],
-  ['Grün', '#63bd7e', 'linear-gradient(#ffffff38 50%,transparent 50%),linear-gradient(90deg,#ffffff38 50%,transparent 50%)', '14px 14px'],
-  ['Blau', '#4f9be6', 'repeating-linear-gradient(0deg,#ffffff40 0 2px,transparent 2px 9px)'],
-  ['Lila', '#a985e0', 'linear-gradient(45deg,#ffffff35 25%,transparent 25% 75%,#ffffff35 75%)', '14px 14px'],
-  ['Rosa', '#fbb3d1', ...dot('#e0568f', 1.6, 10)],
-  ['Weiß', '#f8efdf', 'repeating-linear-gradient(90deg,#c9b38a55 0 2px,transparent 2px 10px)'],
-  ['Grau', '#8b9aa3', 'repeating-linear-gradient(-45deg,#2b1d1a22 0 3px,transparent 3px 9px)']];
-// Fell, dunkle Zeichnung, Brust, Augen
-const COATS = [['#fff', '#d9d3cc', '#fff', '#8fd3ff', ''], ['#4a4550', '#2f2b35', '#fff', '#ffe066', 'tux'], ['#f39a3d', '#cf6d18', '#fff1dc', '#c9f08a', 'str'], ['#f7a14a', '#3c3540', '#fff', '#d6f58f', 'cal'],
-  ['#9b9fa8', '#6d727d', '#f1f1f1', '#ffe27a', 'str'], ['#5b5560', '#38333e', '#5b5560', '#b9f27c', ''], ['#c98f5a', '#8c5529', '#f8e3c4', '#a9e58f', 'str'], ['#f3dfbf', '#6b4632', '#f3dfbf', '#7cc6ff', 'sia']];
-const INK = '#2b1d1a';
-function cat(k) {
-  const [f, d, w, e, p] = COATS[k], ear = p === 'sia' || p === 'cal' ? d : f;
-  const marks = { str: `<path d="M43 15v11M50 13v14M57 15v11M18 42h9M19 49h8M82 42h-9M81 49h-8" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`, cal: `<path d="M52 13c18 0 31 10 31 26-8 4-24 3-28-6-3-7-6-13-3-20Z" fill="${d}"/>`, sia: `<ellipse cx="50" cy="50" rx="17" ry="14" fill="${d}"/>`, tux: `<path d="M50 28c5 8 16 18 16 27 0 8-32 8-32 0 0-9 11-19 16-27Z" fill="#fff"/>` }[p] || '';
-  return `<svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round">
-<g class="tail"><path d="M72 88C98 90 99 66 88 56" fill="none" stroke-width="15" stroke-linecap="round"/><path d="M72 88C98 90 99 66 88 56" fill="none" stroke="${p === 'sia' ? d : f}" stroke-width="9" stroke-linecap="round"/></g>
-<path d="M22 96C17 70 32 58 50 58s33 12 28 38Z" fill="${f}"/><path d="M39 95c-3-16 2-27 11-27s14 11 11 27Z" fill="${w}" stroke="none"/><ellipse cx="38" cy="94" rx="9" ry="5" fill="${w}"/><ellipse cx="62" cy="94" rx="9" ry="5" fill="${w}"/>
-<g class="head"><path d="M17 40 19 9q2-5 7-1l19 13ZM83 40 81 9q-2-5-7-1L55 21Z" fill="${ear}"/><path d="m23 28 1-12 11 9ZM77 28l-1-12-11 9Z" fill="#ff9d9d" stroke="none"/>
-<ellipse cx="50" cy="40" rx="34" ry="27" fill="${f}"/><g stroke="none">${marks}</g>
-<g class="eyes"><circle cx="35" cy="40" r="8.5" fill="${e}" stroke-width="2.5"/><circle cx="65" cy="40" r="8.5" fill="${e}" stroke-width="2.5"/><g class="pu" stroke="none"><ellipse cx="35" cy="40" rx="3.6" ry="6" fill="${INK}"/><ellipse cx="65" cy="40" rx="3.6" ry="6" fill="${INK}"/><circle cx="37" cy="37" r="2" fill="#fff"/><circle cx="67" cy="37" r="2" fill="#fff"/></g></g>
-<g class="joy" fill="none" stroke-width="4" stroke-linecap="round"${p === '' && k === 5 ? ' stroke="#fff"' : ''}><path d="M27 42q8-10 16 0M57 42q8-10 16 0"/></g>
-<g class="mad"><path d="m24 27 19 8M76 27l-19 8" stroke-width="5" stroke-linecap="round"/><path d="M40 57q10-9 20 0l-3 5-4-3-3 4-3-4-4 3Z" fill="#fff" stroke-width="2.5"/></g>
-<path d="M46 48h8l-4 5Z" fill="#ff8a94" stroke-width="2"/><path class="smile" d="M42 55q4 5 8-1 4 6 8 1" fill="none" stroke-width="2.6" stroke-linecap="round"/><ellipse class="yawn" cx="50" cy="59" rx="7" ry="8" fill="#d9485f"/>
-<path d="M25 50 8 47M25 54 9 57M75 50l17-3M75 54l16 3" stroke-width="1.8" stroke-linecap="round"/></g></g></svg>`;
+  ['100005130222330244330444300044000044',
+   '445555445555443333433332103322000332',
+   '222555122255113455114445111440114444',
+   '000111001111344111444552454555455555',
+   '130000110000110000111555155554152554',
+   '222222552222552444555144033000000000',
+   '444222322222333322333122033352333552',
+   '222433123333103333100333000030555000',
+   '433111444001444001444211444111451111',
+   '222211222011330011333311333411334455',
+   '021133021133421135411335444455444455',
+   '021111221113422113444333444433444533',
+   '551111551111555310553333443333222333',
+   '122005122055122555141355111335111335',
+   '555011555111551111442211443331433311',
+   '115555125544155544113344110004111144',
+   '550013555011555511445511441111442111',
+   '111114151110350000330000330200332222',
+   '003115003113003333033333443322444444',
+   '055555115555113532113333113333114433',
+   '000022110002150022553222555222555442',
+   '222444222244222255320055331055331055',
+   '444444333442313442113422111552011111',
+   '000003000003115044114444111144121444',
+   '322222122222111022111004000054000055',
+   '003333103333133334334444222244222445',
+   '444422344444335554335551035555005555',
+   '005551335551335511333511333221222244',
+   '222233222433021433021133005533005555',
+   '003555003555005555055522111142111142',
+   '411111321110322100322255335255555555',
+   '444555443355433555421115401115000005',
+   '555555455500411000111030111330113332',
+   '200111200115200115222355223353423333',
+   '330000300505255555255544221444221444',
+   '111222112225111155111055430055433355',
+   '122222111232005533005433000433000033',
+   '344440444440442440422225112255555555',
+   '111000111111551211222222222223444423',
+   '333322335552333554155554144444104444',
+   '214400224400224005244445224455233455',
+   '000031003331033331042321442221442255',
+   '111102113302333332352222354222444222',
+   '011114022114005554000555005555005333',
+   '000431004431000411044411245511241111',
+   '200000220000422055423005433115333335',
+   '555552511152551102411100411100411333',
+   '331111331155444155044552445542444442',
+   '114440114444214344244333253333255533',
+   '111000511110511114512334552344552224'],
+  ['1133337700311777000012770001227300222224002222465222222655522266',
+   '5563360066666600666600003336000074360000444422114442222244442277',
+   '7722433377224433744444137753331344255101444661014444400044444440',
+   '7777566677775601227755012334411134444001334444003443440014433330',
+   '3777001137700011373320113333241433366645636566056667760066777700',
+   '5555577755555777555555564553366642533366422333332222133300221333',
+   '4444222244442622444442214433611144333755007777557777777507777777',
+   '6667700565557755655544455225444522255333222222232222212322222100',
+   '5551173055511733552444330522443305624433666674436666744366664444',
+   '1110133311111333111111331121133366233333666443456066744566667755',
+   '2277436322221166227744662224446620014166030011660000556600006666',
+   '3111777721117775216644772266555522255555255555002225000532250000',
+   '0000011100001111211111112243711162537411666774756656447566666777',
+   '5555500055555000225500002222466032124407300114113000111731011117',
+   '0000011233020122350222223522222235525222355556273555662644566667',
+   '1005555544055555144305554443355533433222333333327763331277763311',
+   '1444440041144400444444404224660066666666676733666767556677775566',
+   '1665555517555550117555507775235047713322447555524445552245555552',
+   '4455555644455566777552237455222371575222715000021110000011000000',
+   '5577333355433366554333334443333314633333223331112001310000010010',
+   '5555411155511111555011113522111145200011452006614222063677777066',
+   '5555333355553333533330313343301177443111444666116666666166666221',
+   '7776000077220000332500013225051163455511644555155555551555566555',
+   '6664444422666444206644442004447723041117333117773333777735533777',
+   '7222243377212443371114441111444417444444551144445555000655550066',
+   '4422227743222577433325773333777733337711006777116667777166677771',
+   '7000611172066111222666123222264433266644444466672244625724446257',
+   '1330005511140055666055556636352576666555776662227766421266664222',
+   '4444457544433377622374006222740022227711222272112212221152220111',
+   '5535522255555222555552527644222276622222773441007771110077773300',
+   '3335511735555517633551116634466766646666666444666662222066662000',
+   '5535040015354404113344471112244716222277662227776622277762247777',
+   '1112466612744466111143431111634361616337566600376667777753357777',
+   '3317777731177222534411125444111145411111444111114646110046461660',
+   '6666344166630411666603726666077236777000117070001170000511000555',
+   '3334447753444477533444445562447756624447665555736611555311111500',
+   '5533444455332222531372220017721200077711000077160000711600077166',
+   '5070212250022127542222275444422222222223227222237722223377626333',
+   '5555003355550113554001115544111154411112544111124467177244677772',
+   '2441666424411600055111011551111111111155001177250011772500333002',
+   '4445533344433333444233334442447724444444266664116666611166661100',
+   '6666662200666622001266221131666251116322555333225534375354444673',
+   '3377766677777677574777725741422255411222111111521111110011111100',
+   '0000001100000011504041115044111155444471534224773133277711366666',
+   '7700000077700000177000001755505063556655633467666634662666446626',
+   '1100777771005777100055520000452200004222033612223366222222222220',
+   '4744333547441335444413774441155744442555400022654000666500606335',
+   '3332766631377666111666661715626011152220111222221144222212222444',
+   '5111220051112222514422225542223344422773444477764444667644444666',
+   '3770000033770011666000116660000563600051666050516224551122244111'],
+  ['222221111662651111666611111404611111444018888142228838111777338511178333551188333',
+   '222211645222724444227728444878288111888881111888811114888111311666603515663333350',
+   '555333616553333636553318666553338666533338866444377266444477262444777021444400021',
+   '787000666787000666886003666666006666866666666866666224885566144884666134224411114',
+   '855433488353353280333555288773665227771202277477708288117778888187778888811188888',
+   '111222222112200262222220662222222822222222003422222225437228855487222844227888884',
+   '550112225550000625828000625228806624222106224222365444223335554223704444227704444',
+   '000004411000444144060854483000048402620224222222122777222122227881125771311115777',
+   '333355777337755777333755777110777777110778222155778522155568555111666644111166666',
+   '003358844333388444333888444667888444676668888261666858222881858622885585222555585',
+   '330800077333800077338807771358860718488660022776666222746667522666666552666666352',
+   '000000718005044788068444766332444446333444444133444444144444444614255444314455544',
+   '188848400188868400111166006111166666366660666333332666377322266775522222772222222',
+   '888888888188888180555888000555588040555555004555333004205333744202666744206663774',
+   '655111111555351111555555111555555211552222213777022283747404480744444400344464403',
+   '837220000637220400333222466777888886378886611888866661888566666875866666775566666',
+   '121266166161556116161566166666666664666363664003378111000874444080887444888884444',
+   '777001166770077171787777721777577111477533333772433388622223888222233888222226888',
+   '221511111211531711722233101724233101444343000444440000444448866444888800488888886',
+   '777888803877700003777773000477700000476000052463605555444004452444444474444411574',
+   '001111173801116133004115113324155503343355566443355566483345626285545555225555755',
+   '488885225448005222444000522848117722841007222381377772331777722333377777336367777',
+   '588882203883482233354444427003444427554144452551114445551114445855616461651116666',
+   '744772222644773222717712222661773222666503222627503222787008552777405552773445544',
+   '557788888337788888807652888336688881346665511444665622804666666444666666440666666',
+   '401155555461555555441755555446656550556663333552333333788333333888333323683333322',
+   '077770111006670111607770011433771220443324222444884200444444555444425552444425522',
+   '077003333777633333171633333176677333175777333185844433555826333555522212158022112',
+   '300088800135558800111578822117785882477555822475666262445552222444556652445566662',
+   '555560048554444448885444471444444471444444477444842377688823333683373333888373336',
+   '255104444755506333775655533777555533777555533777155533777111882877513682833316722',
+   '226665000246660030466600005666667705666633700666611888662118888222211888222222188',
+   '666688552666688222666333222666883222766882222770844137770341533710333333633333333',
+   '555582222005422222444422211442266615444466115444666115444666775444448888444448333',
+   '122011333770011333271066883661068888711011844451100044441100544111100000071000000',
+   '113443333113333333227333333266665611666666661587666666577866366550846666500806666',
+   '664474455664474444654442244444447244333227244332244444353442281333448881300448881',
+   '333355331303253311022222663000222222000222282040228288745488888745448888345488888',
+   '555555544555555554535755544837775224877777288727076111550086111500088127500000088',
+   '214046666244444777414444001444455566444555566444455565444383566443383733000333333',
+   '222227886222227777162277771002217777062217777360777722644717732444443772555444442',
+   '711000155111107775111115755881655545688865555628462513005544413555454111555455770',
+   '355666010655566000666566000666563077666633371666633331646622811646628811645138111',
+   '333777755387777772777777725777777422767355447887333347481033867271030067244466666',
+   '005255777005555770105555522105555558111555758155544483554414483567444333667674433',
+   '111885877111388807111331100111111100111111606511155666555100706422143000446200000',
+   '880000666880200334872222654022222151552221111222240007222443000222443333224444333',
+   '772077166772147166222211165422813305433811807438811857878811117777777117778777717',
+   '333666677111666667111116677133116677111116445500004454222044644200724644808754444',
+   '000008358000008818000001855440755555777735585777338888673333888244338883226668830'],
+  ['7999999aaaa9999309aaaa9999309aaa633333300aaa331333002a27313333222233333aaa21588333aaa4458aaa9aaa56588aaaaaaa5588aaaaaaaa5',
+   '00200011117990000aa111598855511115660055111125446555111256655444381555444433312235534433233333333332233344736633333444222',
+   '0065551117833665110073666650000838666000000066969000000669900000046644430000063333430000aa333330000a2232220000a3332222956',
+   '11125990600111229966601122299666041119996633441669993334414478988344447758833444444818aa44444448aaa44444455aaa4444444aaaa',
+   '89557944473995977944770799999975599999999999777759999941777099913a7777339333077873a99330aaa83883378668888851229688887778a',
+   '777777999116777799999966662aa09006666667000066666677000622266678005566666787355655557773455555877774445858837744444448377',
+   '77766555553006666111590006601119100020611511200006611115555560111155555508231a3555542222a4955548222aaa55999522a9959922555',
+   '211222222222612222224226922312110229723311102267711244035117772200553347222665533076666095333306666aa555006666aa550000688',
+   '7a0a99907773aaa1992371a44a9993378aa4999988aaaa3a9a858886aa9aa92988aaa9a099983aa344499999663335999986043399999900934949799',
+   '777022220117773225511177777722222777777722a4777377722a4777307722aa7773337667a99733366678999995564779999888877799888888877',
+   '735546666997555555969a15555559999555555959995555535599a7755555999a7002299999970099999999772239190097852400600978424400009',
+   '5aa3333323388a3333333399aaaa333339a2a3333333aaaaa113aa3aaaaa7771aa2aaaaa7225a33a6a77722a326677744373334774483733317794700',
+   '9980922266199922222661999222221115999292222157792222221a5777222222aa779222222aa773322233a0743222777a0744442417a9844444477',
+   '99999994644997990444449999944444499999911444779777114470077771a4996077222669966772332299887723333898577333337755373333a77',
+   '993333333aa1738333aaaa7770338a55a7727772aaaa7277777aaa1777877769a17708777999977763399399777699999997766664999966669649999',
+   '333337838883333328388733223293676332989933987229293383879992928888666122884476aaaa228844550aaaa444470533aa44447553a7a3144',
+   '41455aaaa99411aaaaaa998066aaaa1998000aa92299a7000999999aa220639999a2029339999a00999339791609933497710099366637000a3333999',
+   'a5533335559aa333355997a6333377677aa633307777aaaa4337777aaaa4377777aaaaaaa0777a8aaa497777187444727721677777777211777777722',
+   '4444441111a444883488114444933311a42444511188662445181118855552871188184428011a1116000011a8116900001aa6666600062aa66610766',
+   '552795551172222444911185774444a3365579999a2265555922555885555212278885555145788850044117811000088874410090011141110000111',
+   '3aaa44042105aaa446661057aa346666966aa336666906aa6066667aaaa66661778aa3446667966444446477866847744776629774447268277774472',
+   '68833330087888133092479311111122155111121111551a1119220545a18193005552899933340080999333555005995530508333555350183345996',
+   '222999aaaaa222a99aaaaa2299933aaaa2229998668a2222999777a2229797747a1107777777a9900057777a9999900535a9990555536699904333366',
+   '1196664666692666667666555564477669556504766682255588222775555522135555588777355553337778555553717683a655431366aa022433777',
+   '444444a6660455444a6500452244111118822044339188220444339002824233360222242231102042277111124477411114444444211144444444444',
+   '52863660000555564666885559977788855555277603555552180006555578888869977778888585777aa88855507aaaa4155507aaaaa1555aa8aaaa9',
+   '855450400338544444483366884444333888848a333103888a7711188899a441113839994442133339945221339395555229393944556499964444444',
+   '17233333994513363a399959999aa999a5aaa6aaa994986600aaa996366a0aaaa56666aa0a0356666aa088755966aa0a8a29999655898a9aa18888888',
+   '20022777686222211a7888222222aa8882225222224825222558848555665599885556699398845661399778444460797584468670955544550000425',
+   '38666646668383aa6668886666a6688888666666588711666669447666666644aa661226651aa141116652aa1111102aaaa1117909a4aa1117996944a',
+   '94499990003999999000009999997066099a999970007998877710079982771116771177171227711117777700a155777732256677712822566572288',
+   '2330aaa77773333aa007773353aaa5555745a55aa555743555a55797333555559172238555560722a75533317a6775333312a88553333055856223333',
+   '2888826677728888866677833888877003388881177745885811337458500993334555599955555555995555555559559aa6555555aaaa665555a0aaa',
+   '44444550331002653505380226255555802022555588002253555251022255a225100255a995501177444455016717445540004789444400028855555',
+   '00000220088000002a0098000000a000933000088999666600888896688777a9995888779999188882698111288446681452188666614611686666666',
+   '11118844444111108040a4995500000aa9950000000355555500000555554000005655529990066555559999775517999997755777922977777779223',
+   '222996660002222793700142377777766423333578604433435555544444335545444441155456647448554464477775526a4444737777aa477777777',
+   '112720013331127111333311a7771433381a3344433344331444663033333485856333034855534333389555333333995553933833995539774439955',
+   '66855979447665554994770655144447700351146477611111444271111444477713331111a7788444411a77884444448814444444444144442444444',
+   '36336667222336666617279222667070755116150707511662271175226666001155964a6a011533062aaa11555222188343525221222075255022200',
+   '444455774449945577377494447483784999944aa877999977753553a9aa7355553444422795534a47229945004881655550a99166559980022125595',
+   '2223388822222233333277221533377762111138777729119987778889988888a8811929888a188429a99aa1888222a9aaa84222aa50a088888775660',
+   '5879996555577773765533777799955597777799711977777777499777777780117777277901a357727740a0355468445804444484888324696248133',
+   '539899a4422539999a4466530099a766888a0997768888111111008804aa11a888100a11aaa08135aaaaa8883399aaaaaaa33399aaaaaa3330999aaa8',
+   'aa099939723aa9999393000099983222050999842220599788822a2191778221221111a82712211818663722111884727271181847727711118172227',
+   '31161004429336333002292273000047722200000a008120000070011a200aaaa311a20000a71a1822a000aaaa05455733500435555200500555a5000',
+   '999996000669999960686999996666669999966666695553355566611515557226718135aaa220116a5aaa120066a5a9a220000aaaaa22000044aaa22',
+   '4451116609845541110999445410901947444419994472444999944222a2899994222a888994428aaa889444888888774448838aa844443378aa86444',
+   '11aa5115555a1a1111177544a3a1711450443a515777a34aaaa3367aa9a1133341332271441aa555a4331111500a11181810000a88188100098886681',
+   '6aa16885366666668833364612688356a4717088858a971708a85885717336668831533338868351133366613671a888881664317332119634a333322']];
+const TIERS = [['Rekrut', 'leicht'], ['Spürnase', 'mittel'], ['Geheimagent', 'schwer'], ['Meisteragent', 'extrem']], size = t => Math.sqrt(LEVELS[t][0].length);
+const LIVES = 3, TIP = 5, SNIFF = 12, START = 20, REPLAY = 2; // Käse-Preise und Belohnung
+const INK = '#241a24';
+// Jede Farbe: Name, Fliesenfarbe, eingeprägtes Symbol (hilft auch bei Farbsehschwäche)
+const ROOMS = [
+  ['Rot', '#e95f4b', '<path d="M20 31C8 23 7 11 14 10q5 0 6 5 1-5 6-5c7 1 6 13-6 21Z"/>'],
+  ['Orange', '#f7a23b', '<path d="m20 7 3.8 8.7 9.4.9-7.1 6.2 2.1 9.2-8.2-4.8-8.2 4.8 2.1-9.2-7.1-6.2 9.4-.900Z"/>'],
+  ['Grün', '#68b356', '<path d="M31 9C15 8 8 16 10 27l-3 5 2 1 3-4c11 2 19-5 19-20ZM13 26q5-8 12-11-6 6-9 12Z"/>'],
+  ['Blau', '#4a90dc', '<path d="M20 7q10 13 10 18a10 10 0 0 1-20 0Q10 20 20 7Z"/>'],
+  ['Lila', '#9a78da', '<path d="m20 7 11 13-11 13L9 20Z"/>'],
+  ['Rosa', '#f5a5c8', '<circle cx="20" cy="12.5" r="5.5"/><circle cx="27.5" cy="18" r="5.5"/><circle cx="24.5" cy="27" r="5.5"/><circle cx="15.5" cy="27" r="5.5"/><circle cx="12.5" cy="18" r="5.5"/>'],
+  ['Weiß', '#f8ecd6', '<path fill-rule="evenodd" d="M20 8a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm0 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/>'],
+  ['Grau', '#7f8e9d', '<path d="M16 8h8v8h8v8h-8v8h-8v-8H8v-8h8Z"/>'],
+  ['Braun', '#a56d48', '<path d="M25 8a12.5 12.5 0 1 0 7 17A11 11 0 0 1 25 8Z"/>'],
+  ['Türkis', '#33b6b4', '<path d="M20 8 32 30H8Z"/>'],
+  ['Schwarz', '#57505f', '<path d="M23 7 10 22h8l-3 11 14-16h-9Z"/>']];
+const shade = (k, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+const stamp = (p, k) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g fill="#fff" opacity=".5" transform="translate(0 1.5)">${p}</g><g fill="${shade(k, .82)}">${p}</g></svg>`)}")`;
+
+// ---------- Bilder ----------
+const cheese = (cls = 'ch') => `<svg class="${cls}" viewBox="0 0 100 84" aria-hidden="true"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round"><path d="M6 40 62 6c20 2 32 16 32 34Z" fill="#ffe27a"/><path d="M6 40h88v38H6Z" fill="#ffc21f"/></g><path d="M9 68h82v7H9Z" fill="#e89a00"/><g fill="#d98c00"><circle cx="27" cy="56" r="8"/><circle cx="56" cy="64" r="5.5"/><circle cx="76" cy="52" r="7"/><ellipse cx="62" cy="26" rx="8" ry="5"/></g></svg>`;
+const trap = (cls, shut) => `<svg class="trap ${cls}" viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="20" width="80" height="62" rx="7" fill="#d99a5b"/><path d="M14 51h72" stroke-width="7"/><path d="M14 51h72" stroke="#cfd6dd" stroke-width="3"/>${shut ? '<path d="M24 51V76H76V51" fill="none" stroke-width="10"/><path d="M24 51V76H76V51" fill="none" stroke="#f2f5f8" stroke-width="4.5"/><path d="M30 12 22 0M50 10V-4M70 12 78 0" stroke="#d93025" stroke-width="7"/>' : '<path d="M24 51V28H76V51" fill="none" stroke-width="10"/><path d="M24 51V28H76V51" fill="none" stroke="#f2f5f8" stroke-width="4.5"/><circle cx="50" cy="67" r="7" fill="#d93025"/>'}</g></svg>`;
+const BODY = 'M64 188C54 150 74 120 100 120s46 30 36 68Z';
+const FUR = { braun: ['#b08d76', '#7d5f4d', '#f5e3cf'], zimt: ['#d98247', '#a65325', '#ffe8cc'], schnee: ['#f7f3ee', '#cfc6bd', '#fff'], nacht: ['#50618c', '#34416a', '#c9d5f5'], minze: ['#8fd3b4', '#4f9c7c', '#eafff4'], gouda: ['#ffce45', '#e09a10', '#fff3c4'], gold: ['#e6b422', '#9c7208', '#fff2b0'] };
+const HAT = {
+  filz: `<path d="M68 42C66 12 82 4 100 11c18-7 34 1 32 31Z" fill="#5b4a55"/><path d="M68 33h64v10H68Z" fill="#d93025"/><ellipse cx="100" cy="43" rx="50" ry="8" fill="#6d5965"/><path d="M76 28q1-10 9-13" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/><path d="M58 42q10-4 24-5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2.5"/>`,
+  basken: `<path d="M62 40C48 18 96-2 138 20c10 8 4 18-6 21Z" fill="#c62f3b"/><path d="M100 10V0" stroke-width="6"/><path d="M70 26q8-12 28-13" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>`,
+  koch: `<path d="M74 42V26C52 20 62-6 84 2 92-14 114-12 118 2c20-6 32 18 8 24v16Z" fill="#fff"/><path d="M84 40V28M100 40V26M116 40V28" stroke-width="2.5"/><path d="M118 38q18-8 8-26" fill="none" stroke="#2a0d2a" stroke-opacity=".14" stroke-width="7"/>`,
+  party: `<path d="M100-16 74 42h52Z" fill="#4a94e2"/><path d="m90 6 24 6M83 22l38 9" stroke="#ffe27a" stroke-width="6"/><circle cx="100" cy="-16" r="8" fill="#ee5f4d"/><path d="M96-20h2M94 4 82 33" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`,
+  krone: `<path d="M68 43 62 8l20 16L100 0l18 24 20-16-6 35Z" fill="#ffd23e"/><circle cx="82" cy="35" r="4" fill="#d93025"/><circle cx="100" cy="33" r="5" fill="#4a94e2"/><circle cx="118" cy="35" r="4" fill="#d93025"/><path d="M69 18l12 9M100 8l-8 13" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>` };
+const bow = c => `<path d="m100 129-17-9v18l17-9 17 9v-18Z" fill="${c}"/><circle cx="100" cy="129" r="4.5" fill="${c}"/>`;
+const OUT = { // [Ärmelfarbe, Kleidung, hinter dem Körper]
+  fliege: ['', bow('#d93025')],
+  rolli: ['#2f4a46', `<path d="${BODY}" fill="#2f4a46"/><path d="M80 122q20 12 40 0v12q-20 10-40 0Z" fill="#3e625c"/>`],
+  smoking: ['#2b2733', `<path d="${BODY}" fill="#2b2733"/><path d="M84 122h32l-16 50Z" fill="#fff"/>${bow('#241a24')}<circle cx="100" cy="148" r="2" fill="${INK}"/><circle cx="82" cy="150" r="4" fill="#ee5f4d"/>`],
+  mantel: ['#cfa467', `<path d="${BODY}" fill="#cfa467"/><path d="M100 124v64" stroke-width="3"/><path d="m84 121-8 20 24 10 24-10-8-20-16 12Z" fill="#e2bd85"/><path d="M62 160h76v10H61Z" fill="#8c6433"/><rect x="92" y="158" width="16" height="14" rx="2" fill="#ffd23e"/>`],
+  hawaii: ['#ef5f7a', `<path d="${BODY}" fill="#ef5f7a"/><path d="M100 126v62" stroke-width="2.5"/><g fill="#fff6c9" stroke="none"><circle cx="82" cy="146" r="6"/><circle cx="118" cy="154" r="6"/><circle cx="80" cy="172" r="6"/><circle cx="115" cy="178" r="5"/></g><g fill="#f6a21c" stroke="none"><circle cx="82" cy="146" r="2"/><circle cx="118" cy="154" r="2"/><circle cx="80" cy="172" r="2"/></g>`],
+  pyjama: ['#a9c8f5', `<path d="${BODY}" fill="#a9c8f5"/><path d="M78 130v56M100 124v64M122 130v56" stroke="#fff" stroke-width="5"/><path d="M84 121q16 14 32 0" fill="none"/>`],
+  held: ['#3d7fd6', `<path d="${BODY}" fill="#3d7fd6"/><circle cx="100" cy="152" r="14" fill="#fff"/><svg x="90" y="143" width="20" height="18" viewBox="0 0 100 84"><path d="M6 40 62 6c20 2 32 16 32 34v38H6Z" fill="#ffc21f"/></svg>`, `<path d="M76 124C52 140 40 170 34 192q66-16 132 0c-6-22-18-52-42-68Z" fill="#d93025"/>`] };
+const EYE = {
+  sonne: `<path d="M64 62h32v13q-1 15-16 15T64 75ZM104 62h32v13q-1 15-16 15t-16-15Z" fill="#241a24"/><path d="M95 66h10" stroke-width="5"/><path d="m70 68 10 11M110 68l10 11" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>`,
+  rund: `<g fill="#bfe6ff55" stroke="#8a3b2a" stroke-width="5"><circle cx="80" cy="76" r="15"/><circle cx="120" cy="76" r="15"/><path d="M95 75h10"/></g>`,
+  monokel: `<circle cx="120" cy="76" r="15" fill="#dff3ff66" stroke="#c9971a" stroke-width="5"/><path d="M131 88q8 20-2 36" fill="none" stroke="#c9971a" stroke-width="2.5"/>`,
+  klappe: `<path d="M58 58 142 82" stroke-width="4"/><path d="M106 66q16-6 28 8-2 18-16 18-14-4-12-26Z" fill="#241a24"/>`,
+  nacht: `<path d="M56 72h88" stroke-width="9"/><circle cx="80" cy="76" r="16" fill="#3f4650"/><circle cx="120" cy="76" r="16" fill="#3f4650"/><circle cx="80" cy="76" r="9" fill="#6dff7c"/><circle cx="120" cy="76" r="9" fill="#6dff7c"/>` };
+const EXT = {
+  lupe: `<path d="m150 172 10-16" stroke-width="9"/><circle cx="168" cy="142" r="16" fill="#cdefffaa" stroke-width="6"/>`,
+  koffer: `<path d="M146 168v-8h16v8" fill="none" stroke-width="5"/><rect x="132" y="168" width="44" height="28" rx="4" fill="#8c4a2f"/><path d="M132 180h44" stroke-width="3"/>`,
+  gabel: `<path d="M152 190V128" stroke-width="7"/><path d="M152 190V128" stroke="#dfe6ee" stroke-width="3"/><path d="M140 108v14q12 12 24 0v-14M152 108v20" fill="none" stroke-width="5"/>`,
+  ballon: `<path d="M150 166q12-40 6-62" fill="none" stroke-width="2.5"/><path d="M156 46c22 0 30 22 22 38-6 12-14 18-22 20-8-2-16-8-22-20-8-16 0-38 22-38Z" fill="#ee5f4d"/><path d="M146 58q-8 6-6 16" fill="none" stroke="#fff" stroke-width="4"/>` };
+// Licht, Schatten und Masken, die sich alle Mäuse teilen
+const HEAD = 'M100 31c31 0 51 18 51 43 0 12-5 20-13 28-9 9-22 19-38 19s-29-10-38-19c-8-8-13-16-13-28 0-25 20-43 51-43Z';
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gh" cx=".36" cy=".2" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#2a0d2a" stop-opacity="0"/><stop offset="1" stop-color="#2a0d2a" stop-opacity=".42"/></radialGradient>
+<linearGradient id="gb" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#2a0d2a" stop-opacity="0"/><stop offset="1" stop-color="#2a0d2a" stop-opacity=".36"/></linearGradient>
+<linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9bd"/><stop offset="1" stop-color="#d97f80"/></linearGradient>
+<radialGradient id="gi" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#f2b24a"/><stop offset="1" stop-color="#8a4a17"/></radialGradient>
+<linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ba0"/><stop offset="1" stop-color="#d4525f"/></linearGradient>
+<clipPath id="cb"><path d="${BODY}"/></clipPath><clipPath id="ce"><ellipse cx="79" cy="75" rx="13" ry="15"/><ellipse cx="121" cy="75" rx="13" ry="15"/></clipPath></defs></svg>`);
+function mouse(w) {
+  const [f, d, c] = FUR[w.fur] || FUR.braun, o = OUT[w.out], arm = o?.[0] || f, skin = '#f6b9ad';
+  const limb = (p, x, m) => `<path d="${p}" fill="none" stroke-width="18.5"/><path d="${p}" fill="none" stroke="${arm}" stroke-width="13"/><path d="${p}" fill="none" stroke="#2a0d2a" stroke-opacity=".16" stroke-width="4.5" transform="translate(3 1)"/>${o?.[0] ? `<path d="M${x - 7} 161h14" stroke="#fff" stroke-width="4.5"/>` : ''}<g transform="translate(${x} 169) scale(${m} 1)"><path d="M-7-3C-11 3-9 12-4 12q2 3 5 1 4 2 5-2c3-2 3-9 0-14-3-3-10-3-13 0Z" fill="${skin}"/><path d="M-3 11V6M2 12V7" stroke-width="1.8"/><path d="M6-1q6 1 4 6-2 2-5 0" fill="${skin}"/></g>`;
+  const foot = (x, m) => `<g transform="translate(${x} 192) scale(${m} 1)"><path d="M14 7H-15c-9 0-10-10-2-13 8-4 22-4 29 1 5 4 6 12 2 12Z" fill="${skin}"/><path d="M-12 7q-3-4 0-7M-4 7q-3-4 0-7" fill="none" stroke-width="1.8"/></g>`;
+  const ear = `<path d="M70 60C40 64 14 38 24 10 27 2 35-1 43 1 68 6 86 26 86 46Z" fill="${f}"/><path d="M68 52C46 54 30 36 34 17q2-6 9-5c18 4 32 18 34 33Z" fill="url(#ge)" stroke="none"/><path d="M39 21q3 18 22 25" fill="none" stroke="#a84e58" stroke-opacity=".45" stroke-width="3"/><path d="m66 55-9-3 7-3-6-6 9 1 1-8 7 8Z" fill="${c}" stroke="none"/><path d="M29 12q5-8 14-7" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>`;
+  return `<svg class="mouse" viewBox="10 -26 182 230" aria-hidden="true"><ellipse cx="101" cy="199" rx="56" ry="6" fill="#2a0d2a" opacity=".22"/><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g class="tl"><path d="M130 182c36 8 54-14 40-36-8-13 0-23 11-21" fill="none" stroke-width="11.5"/><path d="M130 182c36 8 54-14 40-36-8-13 0-23 11-21" fill="none" stroke="#e59a92" stroke-width="6.5"/><path d="M134 181c32 6 46-13 34-34" fill="none" stroke="#ffc8bd" stroke-width="2"/></g>${o?.[2] || ''}
+${foot(80, 1)}${foot(120, -1)}<path d="${BODY}" fill="${f}"/><path d="M81 187c-7-30 2-50 19-50s26 20 19 50Z" fill="${c}" stroke="none"/>${o?.[1] && w.out !== 'fliege' ? o[1] : ''}<path d="${BODY}" fill="url(#gb)" stroke="none"/><path d="M62 122q38 26 76 0v14q-38 22-76 0Z" fill="#2a0d2a" opacity=".2" stroke="none" clip-path="url(#cb)"/>${o && w.out === 'fliege' ? `<path d="m86 126 6 10 3-5 5 9 5-9 3 5 6-10Z" fill="${c}" stroke="none"/>${o[1]}<path d="M87 124v6M113 124v6" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>` : ''}
+${limb('M70 141c-13 8-17 17-14 26', 56, -1)}${limb('M130 141c13 8 19 17 20 26', 150, 1)}${EXT[w.ext] || ''}
+<g class="hd">${ear}<g transform="matrix(-1 0 0 1 200 0)">${ear}</g>
+<path d="${HEAD}" fill="${f}"/><path d="M100 84c9-10 34-6 36 8 1 12-18 27-36 27s-37-15-36-27c2-14 27-18 36-8Z" fill="${c}" stroke="none"/><path d="M58 64c4-10 14-16 24-14-8 3-14 9-17 17ZM142 64c-4-10-14-16-24-14 8 3 14 9 17 17Z" fill="${c}" opacity=".55" stroke="none"/><path d="${HEAD}" fill="url(#gh)" stroke="none"/>
+<path d="M84 37c-2-14 4-22 17-27-2 7 0 9 4 10 4-5 9-7 16-6-6 4-7 8-6 14l-5-3-1 11q-12-5-25 1Z" fill="${d}"/><path d="M91 31q2-9 7-13" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/>
+<ellipse cx="63" cy="95" rx="8" ry="5" fill="#ff7f86" opacity=".3" stroke="none"/><ellipse cx="137" cy="95" rx="8" ry="5" fill="#ff7f86" opacity=".3" stroke="none"/>
+<g class="ey"><ellipse cx="79" cy="75" rx="13" ry="15" fill="#fff"/><ellipse cx="121" cy="75" rx="13" ry="15" fill="#fff"/><g clip-path="url(#ce)" stroke="none"><g class="pu"><circle cx="81" cy="77" r="9" fill="url(#gi)"/><circle cx="119" cy="77" r="9" fill="url(#gi)"/><circle cx="81" cy="77" r="5.6" fill="#1d1018"/><circle cx="119" cy="77" r="5.6" fill="#1d1018"/><circle cx="84.5" cy="72.5" r="3.2" fill="#fff"/><circle cx="122.5" cy="72.5" r="3.2" fill="#fff"/><circle cx="77.5" cy="81" r="1.5" fill="#fff" opacity=".8"/><circle cx="115.5" cy="81" r="1.5" fill="#fff" opacity=".8"/></g><path d="M64 56h72v9q-15-6-30 2h-12q-15-8-30-2Z" fill="#2a0d2a" opacity=".2"/></g><path d="M66 71q3-11 13-11.5 10 0 13 9M134 71q-3-11-13-11.5-10 0-13 9" fill="none" stroke-width="4.5"/></g>
+<path class="nm" d="M68 53q9-7 18-4M132 53q-9-7-18-4" fill="none" stroke="${d}" stroke-width="5"/><path class="hap" d="M67 79q12-17 24 0M109 79q12-17 24 0" fill="none" stroke-width="5"/><path class="sad" d="m67 57 19-8M133 57l-19-8" stroke="${d}" stroke-width="5"/><g transform="translate(100 75) scale(1.17) translate(-100 -76)">${EYE[w.eye] || ''}</g>
+<path d="M52 94q-16-7-30-7M52 101q-15 0-28 6M148 94q16-7 30-7M148 101q15 0 28 6" fill="none" stroke-width="1.8"/><g fill="${d}" stroke="none" opacity=".7"><circle cx="76" cy="97" r="1.6"/><circle cx="82" cy="102" r="1.6"/><circle cx="124" cy="97" r="1.6"/><circle cx="118" cy="102" r="1.6"/></g>
+<g class="nm"><path d="M95 107.500h10v6q-5 2.5-10 0Z" fill="#fff" stroke-width="2"/><path d="M100 108v6" stroke-width="1.5"/><path d="M100 99v5q-6 7-15 2M100 104q6 7 15 2" fill="none" stroke-width="2.8"/></g>
+<g class="hap"><path d="M85 104q15 5 30 0-2 14-15 14t-15-14Z" fill="#8e2433"/><path d="M92 114q8-5 16 0-3 4-8 4t-8-4Z" fill="#ff8d93" stroke="none"/><path d="M95 106.500h10v4.500H95Z" fill="#fff" stroke="none"/></g><path class="sad" d="M100 99v5M89 113q11-9 22 0" fill="none" stroke-width="2.8"/>
+<path d="M90 92q10-7 20 0c0 5-5 9.5-10 9.500S90 97 90 92Z" fill="url(#gn)"/><path d="M94 92.500q4-2.5 8-1.5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4"/>${HAT[w.hat] || ''}</g></g></svg>`;
 }
-const cross = a => `<svg class="x ${a ? 'auto' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 10 90 90"/><path d="M90 10 10 90"/></svg>`;
-const fish = c => `<svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8C6 0 15 0 20 7l7-6v14l-7-6C15 16 6 16 1 8Z" fill="${c}"/><circle cx="7" cy="7" r="1.6" fill="${INK}"/></svg>`;
-const yarn = c => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="${c}" stroke="${INK}" stroke-width="2.5"/><path d="M6 14q14 2 22 20M10 8q18 4 24 20M4 24q8 2 13 12M22 4q10 5 14 14" fill="none" stroke="${INK}" stroke-width="2"/></svg>`;
-const $ = id => document.getElementById(id), board = $('board');
-$('boss').innerHTML = `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><g class="bt"><path d="M180 108c34 2 38-24 26-44-7-12 0-24 10-19" fill="none" stroke-width="19" stroke-linecap="round"/><path d="M180 108c34 2 38-24 26-44-7-12 0-24 10-19" fill="none" stroke="#e8893a" stroke-width="12" stroke-linecap="round"/></g>
-<g class="breath"><path d="M34 122C24 76 74 60 118 60c50 0 80 24 76 62Z" fill="#f39a3d"/><path d="M118 61q-4 14 2 27M141 63q-3 14 3 26M163 70q-2 12 3 22" stroke="#cf6d18" stroke-width="8" stroke-linecap="round" fill="none"/></g>
-<g><path d="m16 58 2-42q2-6 8-2l22 18ZM112 58l-2-42q-2-6-8-2L80 32Z" fill="#f39a3d"/><path d="m23 42 1-17 14 12ZM105 42l-1-17-14 12Z" fill="#ff9d9d" stroke="none"/><ellipse cx="64" cy="66" rx="51" ry="41" fill="#f39a3d"/><path d="M54 27v15M64 25v18M74 27v15M15 66h14M17 76h13M113 66H99M111 76H98" stroke="#cf6d18" stroke-width="6" stroke-linecap="round"/><path d="M64 70c22 0 28 12 22 24-10 15-34 15-44 0-6-12 0-24 22-24Z" fill="#fff1dc" stroke="none"/>
-<g class="eyes" style="transform-origin:64px 62px"><circle cx="42" cy="62" r="12" fill="#c9f08a"/><circle cx="86" cy="62" r="12" fill="#c9f08a"/><g class="pu" stroke="none"><ellipse cx="42" cy="62" rx="5" ry="8.5" fill="${INK}"/><ellipse cx="86" cy="62" rx="5" ry="8.5" fill="${INK}"/><circle cx="45" cy="58" r="3" fill="#fff"/><circle cx="89" cy="58" r="3" fill="#fff"/></g></g>
-<path d="M58 75h12l-6 7Z" fill="#ff8a94" stroke-width="2.5"/><path d="M50 86q8 8 14-1 6 9 14 1" fill="none" stroke-linecap="round"/><path d="M28 78 4 74M28 85 5 90M100 78l24-4M100 85l23 5" stroke-width="2.2" stroke-linecap="round"/></g>
-<ellipse cx="50" cy="119" rx="19" ry="9" fill="#fff1dc"/><ellipse cx="92" cy="119" rx="19" ry="9" fill="#fff1dc"/></g>`;
+const SHOP = { fur: ['Fell', [['braun', 'Feldmaus', 0], ['zimt', 'Zimtschnecke', 25], ['schnee', 'Schneemaus', 35], ['nacht', 'Mitternacht', 50], ['minze', 'Pfefferminz', 60], ['gouda', 'Junger Gouda', 90], ['gold', 'Goldstück', 250]]],
+  hat: ['Hüte', [['filz', 'Filzhut', 30], ['basken', 'Baskenmütze', 25], ['koch', 'Kochmütze', 40], ['party', 'Partyhut', 35], ['krone', 'Krone', 180]]],
+  out: ['Kleidung', [['fliege', 'Rote Fliege', 0], ['rolli', 'Rollkragen', 30], ['mantel', 'Trenchcoat', 55], ['smoking', 'Smoking', 70], ['hawaii', 'Urlaubshemd', 45], ['pyjama', 'Pyjama', 40], ['held', 'Superkäse', 130]]],
+  eye: ['Brillen', [['sonne', 'Sonnenbrille', 30], ['rund', 'Lesebrille', 20], ['monokel', 'Monokel', 45], ['klappe', 'Augenklappe', 35], ['nacht', 'Nachtsicht', 95]]],
+  ext: ['Extras', [['lupe', 'Lupe', 25], ['koffer', 'Geheimkoffer', 40], ['gabel', 'Käsegabel', 50], ['ballon', 'Ballon', 30]]] };
 
 // ---------- Zustand ----------
+const $ = id => document.getElementById(id), board = $('board');
 // Hilfe und Datenschutzerklärung im Netz (Ordner docs, veröffentlicht über GitHub Pages)
 const SITE_URL = 'https://demi-c0de.github.io/Miezsweeper/';
 const native = window.capacitorExports?.Capacitor.isNativePlatform(), plug = n => native ? capacitorExports.registerPlugin(n) : null;
 const Store = plug('Preferences'), Haptics = plug('Haptics'), AppPlug = plug('App');
-const buzz = (style, type) => { if (S.hap) (type ? Haptics?.notification({ type }) : Haptics?.impact({ style }))?.catch(() => {}); };
-const KEY = 'miezsweeper';
-let S = { tier: 0, lv: [0, 0, 0, 0], auto: false, snd: true, hap: true, fish: {}, cur: {} };
-let g, units, sol, v, past = [], won = false, tip = null, view = [], focusI = 0, seen = Date.now();
-const id = () => S.tier + '-' + S.lv[S.tier], cur = () => S.cur[id()] ||= { b: '0'.repeat(64), h: 0, t: 0 };
+const buzz = k => { if (S.hap) (k === 'ERROR' || k === 'SUCCESS' ? Haptics?.notification({ type: k }) : Haptics?.impact({ style: k }))?.catch(() => {}); };
 const save = () => { const value = JSON.stringify(S); if (Store) Store.set({ key: KEY, value }).catch(() => {}); else try { localStorage.setItem(KEY, value); } catch {} };
+const KEY = 'agent00cheese';
+const FRESH = () => ({ tier: 0, lv: [0, 0, 0, 0], auto: false, snd: true, hap: true, cheese: START, done: {}, cur: {}, own: ['braun', 'fliege'], wear: { fur: 'braun', out: 'fliege' } });
+let S = FRESH(), g, units, sol, v, past = [], over = '', tip = null, view = [], focusI = 0, last = null, run = 0, cat = 'fur', tryOn = null;
+const id = () => S.tier + '-' + S.lv[S.tier], cur = () => { const c = S.cur[id()], n = size(S.tier) ** 2; return c?.b.length === n ? c : S.cur[id()] = { b: '0'.repeat(n), l: LIVES }; };
 const say = (t, label, fn) => { const e = $('say'); e.textContent = t; if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; e.append(b); } e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); };
-const cats = () => ALL.filter(i => v[i] === 2);
+const any = a => a[Math.random() * a.length | 0], found = () => ALL.filter(i => v[i] === 2), calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const barred = i => found().some(c => clash(g, c, i)), mood = m => $('hero').className = m;
 
-// ---------- Geräusche ----------
+// ---------- Geräusche (alles selbst erzeugt) ----------
 let ac;
-function snd(kind, k = 3) {
-  kind === 'fauch' ? buzz(0, 'ERROR') : kind !== 'schnurr' ? buzz(kind === 'miau' ? 'MEDIUM' : 'LIGHT') : buzz('HEAVY');
+function tone(t, f0, f1, len, vol, type = 'sine') { const o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len + .02); }
+function snd(k) {
+  buzz(k === 'snap' || k === 'lose' ? 'ERROR' : k === 'win' ? 'SUCCESS' : k === 'tick' ? 'LIGHT' : 'MEDIUM');
   if (!S.snd) return;
   try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    const t = ac.currentTime, a = ac.createGain(); a.connect(ac.destination);
-    if (kind === 'miau' || kind === 'tick') {
-      const o = ac.createOscillator(), f = ac.createBiquadFilter(), m = kind === 'miau', L = m ? .42 : .06, p = m ? 430 + k * 45 : 320;
-      o.type = m ? 'sawtooth' : 'triangle'; f.type = 'bandpass'; f.Q.value = m ? 3 : .5;
-      o.frequency.setValueAtTime(p, t); if (m) { o.frequency.linearRampToValueAtTime(p * 1.55, t + .13); o.frequency.linearRampToValueAtTime(p * .85, t + L); }
-      f.frequency.setValueAtTime(700, t); if (m) { f.frequency.linearRampToValueAtTime(2100, t + .16); f.frequency.linearRampToValueAtTime(600, t + L); }
-      a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(m ? .22 : .1, t + (m ? .06 : .005)); a.gain.linearRampToValueAtTime(.0001, t + L);
-      o.connect(f).connect(a); o.start(t); o.stop(t + L);
-    } else { // Fauchen oder Schnurren aus Rauschen
-      const L = kind === 'fauch' ? .4 : 1.2, b = ac.createBuffer(1, ac.sampleRate * L, ac.sampleRate), d = b.getChannelData(0), q = ac.createBufferSource(), f = ac.createBiquadFilter();
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (kind === 'fauch' ? 1 - i / d.length : Math.max(0, Math.sin(i / ac.sampleRate * 2 * Math.PI * 24)) * Math.sin(Math.PI * i / d.length));
-      f.type = kind === 'fauch' ? 'highpass' : 'lowpass'; f.frequency.value = kind === 'fauch' ? 2500 : 420; a.gain.value = kind === 'fauch' ? .1 : .5;
-      q.buffer = b; q.connect(f).connect(a); q.start(t);
-    }
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const t = ac.currentTime;
+    if (k === 'tick') tone(t, 420, 260, .06, .12, 'triangle');
+    if (k === 'cheese') { tone(t, 660, 680, .12, .16, 'triangle'); tone(t + .09, 990, 1010, .22, .16, 'triangle'); }
+    if (k === 'nom') tone(t, 500 + Math.random() * 200, 180, .09, .18, 'square');
+    if (k === 'squeak') { tone(t, 1500, 2300, .09, .1); tone(t + .11, 1900, 2700, .1, .1); }
+    if (k === 'buy') [784, 988, 1319].forEach((f, i) => tone(t + i * .07, f, f, .16, .13, 'triangle'));
+    if (k === 'win') [523, 659, 587, 784, 1047].forEach((f, i) => tone(t + i * .11, f, f * 1.01, .2, .15, 'triangle'));
+    if (k === 'lose') [392, 330, 262].forEach((f, i) => tone(t + i * .18, f, f * .94, .25, .14, 'triangle'));
+    if (k === 'snap') { const L = .16, b = ac.createBuffer(1, ac.sampleRate * L, ac.sampleRate), d = b.getChannelData(0), q = ac.createBufferSource(), a = ac.createGain(); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4; a.gain.value = .5; q.buffer = b; q.connect(a).connect(ac.destination); q.start(t); tone(t, 200, 60, .14, .4, 'square'); }
   } catch {}
 }
 
 // ---------- Zeichnen ----------
 const cell = i => board.children[i];
 function draw() {
-  const cs = cats(), bad = new Set();
-  for (const a of cs) for (const b of cs) if (clash(g, a, b)) bad.add(a);
   for (const i of ALL) {
-    const e = cell(i), auto = S.auto && !v[i] && cs.some(c => clash(g, c, i)), now = v[i] === 2 ? 'cat' : v[i] ? 'x' : auto ? 'auto' : '';
-    if (view[i] !== now) {
-      const old = e.querySelector('.cat');
-      if (old && view[i] === 'cat') { e.replaceChildren(old); old.classList.add('go'); setTimeout(() => old.remove(), 450); } else e.replaceChildren();
-      if (now) { e.insertAdjacentHTML('beforeend', now === 'cat' ? cat(g[i]) : cross(auto)); if (now === 'cat') e.lastChild.style.setProperty('--b', -Math.random() * 4 + 's'); }
-      view[i] = now;
-    }
-    e.classList.toggle('bad', bad.has(i));
-    e.classList.toggle('focus', !!tip?.focus?.includes(i)); e.classList.toggle('out', !!tip?.out?.includes(i));
-    e.setAttribute('aria-label', `Zeile ${rowOf(i) + 1}, Spalte ${colOf(i) + 1}, ${FABRIC[g[i]][0]}, ${now === 'cat' ? 'Katze' : now ? 'Kreuz' : 'leer'}`);
+    const e = cell(i), now = v[i] === 3 ? 'snap' : v[i] === 2 ? 'cheese' : v[i] ? 'mark' : S.auto && barred(i) ? 'auto' : '';
+    if (view[i] !== now) { e.innerHTML = now === 'cheese' ? cheese('piece') : now ? trap(now === 'mark' ? 'mk' : now, now === 'snap') : ''; view[i] = now; }
+    e.classList.toggle('x3', v[i] === 3); e.classList.toggle('focus', !!tip?.focus?.includes(i)); e.classList.toggle('out', !!tip?.out?.includes(i));
+    e.setAttribute('aria-label', `Zeile ${rowOf(i) + 1}, Spalte ${colOf(i) + 1}, ${ROOMS[g[i]][0]}, ${{ snap: 'zugeschnappte Falle', cheese: 'Käse', mark: 'Falle markiert', auto: 'Falle', '': 'leer' }[now]}`);
   }
-  return bad;
+  const l = cur().l; $('lives').innerHTML = [0, 1, 2].map(n => `<svg viewBox="10 0 180 128" class="${n < l ? '' : 'no'}"><g stroke="${INK}" stroke-width="9" stroke-linejoin="round"><path d="M74 62C36 62 14 34 30 8c28-8 54 12 56 42ZM126 62c38 0 60-28 44-54-28-8-54 12-56 42Z" fill="#b08d76"/><path d="M100 34c34 0 52 22 48 46-4 22-30 44-48 44S56 102 52 80c-4-24 14-46 48-46Z" fill="#b08d76"/></g><circle cx="82" cy="76" r="8"/><circle cx="118" cy="76" r="8"/><ellipse cx="100" cy="100" rx="10" ry="7" fill="#ef7f86"/></svg>`).join(''); $('lives').setAttribute('aria-label', l + ' Leben');
+  $('found').innerHTML = cheese() + ' ' + found().length + '/' + N;
 }
+function purse() { $('shopb').innerHTML = cheese() + S.cheese; $('purse').innerHTML = cheese() + ' ' + S.cheese; $('hint').innerHTML = `Tipp<small>${TIP} ${cheese()}</small>`; $('sniff').innerHTML = `Spürnase<small>${SNIFF} ${cheese()}</small>`; }
 function menus() {
-  $('tiers').innerHTML = TIERS.map(([n, s], i) => `<button data-i="${i}" aria-pressed="${i === S.tier}">${cat([3, 4, 5, 2][i]).replace('class="cat"', '')}<span>${n}<small>${s}, ${LEVELS[i].filter((_, l) => S.fish[i + '-' + l]).length} von ${LEVELS[i].length}</small></span></button>`).join('');
-  $('grid').innerHTML = LEVELS[S.tier].map((_, l) => { const f = S.fish[S.tier + '-' + l] || 0; return `<button data-l="${l}" class="${f ? 'done' : ''}" ${l === S.lv[S.tier] ? 'aria-current="true"' : ''} aria-label="Level ${l + 1}${f ? ', gelöst, ' + f + ' Fische' : ''}">${l + 1}<span>${fish(INK).repeat(f)}</span></button>`; }).join('');
-  $('total').innerHTML = fish('#f6c445') + Object.values(S.fish).reduce((a, b) => a + b, 0);
-  $('lvl').textContent = `${TIERS[S.tier][0]}, Level ${S.lv[S.tier] + 1}`;
-  $('auto').setAttribute('aria-pressed', S.auto); $('snd').setAttribute('aria-pressed', S.snd); $('hap').setAttribute('aria-pressed', S.hap);
+  purse(); $('hero').innerHTML = mouse(S.wear);
+  $('tiers').innerHTML = TIERS.map(([n, s], i) => `<button data-i="${i}" aria-pressed="${i === S.tier}">${n}<small>${s}, ${size(i)}×${size(i)}, ${LEVELS[i].filter((_, l) => S.done[i + '-' + l]).length} von ${LEVELS[i].length}</small></button>`).join('');
+  $('grid').innerHTML = LEVELS[S.tier].map((_, l) => { const f = S.done[S.tier + '-' + l] || 0; return `<button data-l="${l}" class="${f ? 'done' : ''}" ${l === S.lv[S.tier] ? 'aria-current="true"' : ''} aria-label="Mission ${l + 1}${f ? ', geschafft mit ' + f + ' Leben' : ''}">${l + 1}${f ? `<span>${'<i></i>'.repeat(f)}</span>` : ''}</button>`; }).join('');
+  $('lvl').textContent = `${TIERS[S.tier][0]} ${S.lv[S.tier] + 1}`; for (const k of ['auto', 'snd', 'hap']) $(k).setAttribute('aria-pressed', S[k]);
 }
-const clock = () => { const t = cur().t | 0; $('time').textContent = (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
-const HELLO = ['Miau! Wo verstecken sich die acht Katzen?', 'Pssst. Acht Katzen, eine Decke, null Kuscheln.', 'Kleine Farbflecken zuerst. Alter Katertrick.', 'Ich helfe gern. Also, vom Rahmen aus.', 'Such dir eine Farbe mit wenig Platz.'];
+const HELLO = ['Mission läuft. Irgendwo hier riecht es nach Gouda.', 'Viel Käse, noch mehr Fallen. Mein Schnurrbart juckt schon.', 'Fang mit der kleinsten Farbe an. Alter Agententrick.', 'Leise auftreten. Die Fallen hören alles.', 'Kein Käse bleibt zurück!'];
 function load() {
-  g = [...LEVELS[S.tier][S.lv[S.tier]]].map(Number); units = unitsOf(g); sol = new Set(solutions(g, 1)[0].map((c, r) => r * N + c));
-  v = [...cur().b].map(Number); past = []; tip = null; won = false; view = []; board.className = '';
-  board.innerHTML = ALL.map(i => { const [, k, p, s] = FABRIC[g[i]]; return `<button class="c ${colOf(i) < 7 && g[i] !== g[i + 1] ? 'r' : ''} ${rowOf(i) < 7 && g[i] !== g[i + N] ? 'b' : ''}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" style="--k:${k};--p:${p};${s ? '--s:' + s + ';' : ''}--d:${rowOf(i) + colOf(i)}"></button>`; }).join('');
-  draw(); menus(); clock(); save();
-  if (cats().length === N && cats().every(i => sol.has(i))) { finish(true); return; }
-  const first = S.tier > 0 && S.lv[S.tier] === 0;
-  say(S.tier === 0 && S.lv[0] === 0 ? 'Miau! Versteck acht Katzen: eine pro Farbe, Zeile und Spalte. Berühren dürfen sie sich nie.' : first ? ['', 'Ab jetzt liegen Flicken derselben Farbe auch mal woanders.', 'Streuner halten sich an nichts. Die Farben auch nicht.', 'Säbelzahn: kreuz und quer. Hier hilft nur: Was wäre, wenn?'][S.tier] : HELLO[Math.random() * HELLO.length | 0]);
+  run++; $('runner')?.remove(); setSize(size(S.tier)); g = [...LEVELS[S.tier][S.lv[S.tier]]].map(c => parseInt(c, 36)); board.style.cssText = `--n:${N};--w:${N > 8 ? 3 : 4}px`; if (focusI >= N * N) focusI = 0; units = unitsOf(g); sol = new Set(solutions(g, 1)[0].map((c, r) => r * N + c));
+  v = [...cur().b].map(Number); past = []; tip = null; over = ''; view = []; last = null; mood('');
+  board.innerHTML = ALL.map(i => { const [, k, p] = ROOMS[g[i]]; return `<button class="c ${colOf(i) < N - 1 && g[i] !== g[i + 1] ? 'r' : ''} ${rowOf(i) < N - 1 && g[i] !== g[i + N] ? 'b' : ''}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" style='--k:${k};--p:${stamp(p, k)};--d:${rowOf(i) + colOf(i)}'></button>`; }).join('');
+  draw(); menus(); save();
+  if (found().length === N) { over = 'won'; mood('joy'); nextButton('Hier ist schon alles abgeräumt.'); }
+  else if (cur().l < 1) lose(true);
+  else say(S.tier === 0 && S.lv[0] === 0 && !S.done['0-0'] ? 'Ein Käse pro Farbe, Zeile und Spalte. Nie nebeneinander! Tippen markiert Fallen, doppelt tippen deckt Käse auf.' : S.lv[S.tier] === 0 && S.tier ? ['', 'Größeres Feld, mehr Käse! Und Farben liegen jetzt auch mal verstreut.', 'Geheimagent! Neun Käse, und die Farben liegen kreuz und quer.', 'Meisteragent: elf mal elf. Hier hilft nur: Was wäre, wenn?'][S.tier] : any(HELLO));
 }
 
 // ---------- Züge ----------
-function commit(change) {
-  if (won) return;
-  const before = v.join(''), had = cats().length; change();
-  if (v.join('') === before) return;
-  past.push(before); tip = null; const wasBad = board.querySelectorAll('.bad').length; after(wasBad, had);
+const keep = () => { cur().b = v.join(''); save(); };
+function mark(change) { const before = v.join(''); change(); if (v.join('') !== before) { past.push(before); tip = null; draw(); keep(); } }
+function tap(i) {
+  if (over || v[i] > 1) return;
+  const now = performance.now();
+  if (last?.i === i && now - last.t < 340) { const p = last; last = null; if (!p.pre && !(S.auto && barred(i))) { v[i] = 0; past.pop(); reveal(i); } return; } // markierte Fallen sind vor Doppeltipp geschützt
+  last = { i, t: now, pre: v[i] }; mark(() => v[i] = v[i] ? 0 : 1); snd('tick');
 }
-function after(wasBad = 0, had = 0) {
-  cur().b = v.join(''); const bad = draw(); save();
-  const cs = cats();
-  if (bad.size > wasBad) { snd('fauch'); const i = [...bad].pop(); fly(i, 'Fauch!'); say(why([...bad])); }
-  else if (cs.length === N && !bad.size) finish();
-  else if (cs.length > had) say(cs.length === N - 1 ? 'Eine noch! Mein Schwanz zuckt schon.' : ['Schnurr. Die liegt bequem.', 'Pfote drauf!', 'Diese Katze bewegt sich heute nicht mehr.', 'Miau heißt: weiter so.'][Math.random() * 4 | 0]);
-}
-function why(b) {
-  for (const x of b) for (const y of b) if (x < y && clash(g, x, y)) return touch(x, y) ? 'Zu nah! Die beiden berühren sich.' : rowOf(x) === rowOf(y) ? `Zwei Katzen in Zeile ${rowOf(x) + 1}? Das gibt Zoff.` : colOf(x) === colOf(y) ? `Zwei Katzen in Spalte ${colOf(x) + 1}? Das gibt Zoff.` : `Zwei Katzen auf ${FABRIC[g[x]][0]}? Das gibt Zoff.`;
-}
-function fly(i, t) { const e = document.createElement('div'); e.className = 'fly'; e.textContent = t; const c = cell(i); e.style.left = Math.min(Math.max(c.offsetLeft + c.offsetWidth / 2, 50), $('frame').offsetWidth - 50) + 'px'; e.style.top = c.offsetTop + 'px'; $('frame').append(e); setTimeout(() => e.remove(), 1000); }
-const autoX = i => S.auto && !v[i] && cats().some(c => clash(g, c, i));
-const tap = i => commit(() => { v[i] = v[i] === 2 ? 0 : v[i] === 1 || autoX(i) ? 2 : 1; snd(v[i] === 2 ? 'miau' : 'tick', g[i]); });
-const putCat = i => commit(() => { v[i] = v[i] === 2 ? 0 : 2; snd(v[i] ? 'miau' : 'tick', g[i]); });
-function finish(quiet) {
-  won = true; const c = cur(), f = c.h === 0 ? 3 : c.h < 3 ? 2 : 1, last = S.lv[S.tier] === LEVELS[S.tier].length - 1;
-  cats().forEach((i, n) => cell(i).style.setProperty('--n', n)); board.classList.add('won');
-  S.fish[id()] = Math.max(S.fish[id()] || 0, f); save(); menus();
-  say(`Miau-gnifik! ${f} ${f > 1 ? 'Fische' : 'Fisch'} für dich, in ${$('time').textContent}.`, last ? S.tier < 3 ? 'Nächste Stufe' : 'Von vorn' : 'Nächstes Level', () => last ? go((S.tier + 1) % 4, S.lv[(S.tier + 1) % 4]) : go(S.tier, S.lv[S.tier] + 1));
-  if (quiet) return;
-  setTimeout(() => buzz(0, 'SUCCESS'), 900);
-  cats().forEach((i, n) => setTimeout(() => snd('miau', g[i]), n * 110));
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const C = FABRIC.map(x => x[1]);
-  for (let n = 0; n < 34; n++) {
-    const e = document.createElement('div'); e.className = 'rain'; e.innerHTML = n % 3 ? yarn(C[n % 8]) : fish(C[n % 8]);
-    const st = { left: Math.random() * 96 + 'vw', '--t': 1.8 + Math.random() * 2 + 's', '--w': Math.random() * 1.4 + 's', '--dx': Math.random() * 160 - 80 + 'px', '--ro': Math.random() * 1400 - 700 + 'deg' };
-    for (const k in st) e.style.setProperty(k, st[k]); document.body.append(e); setTimeout(() => e.remove(), 5500);
+function reveal(i) {
+  if (over || v[i] > 1) return;
+  tip = null;
+  if (sol.has(i)) {
+    v[i] = 2; draw(); keep(); snd('cheese');
+    if (found().length === N) win(); else say(found().length === N - 1 ? 'Nur noch einer! Ich rieche ihn.' : any(['Käse gesichert!', 'Mmh. Mindestens zwölf Monate gereift.', 'Sauber kombiniert, Agent.', 'Volltreffer!', 'Löcher bestätigt. Es ist Käse.']));
+  } else {
+    v[i] = 3; cur().l--; draw(); keep(); snd('snap'); fly(i, 'SCHNAPP!'); const f = $('frame'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit'); $('lives').children[cur().l]?.classList.add('ouch');
+    if (cur().l < 1) lose(); else { mood('sadm'); setTimeout(() => { if (!over) mood(''); }, 1400); say(cur().l === 1 ? 'Autsch! Ein Leben noch. Jetzt bloß nicht raten.' : 'Autsch, mein Schwanz! Das war eine Falle.'); }
   }
-  stroll(COATS[Math.random() * 8 | 0]);
 }
-function stroll([f, d, w, e]) {
-  const s = document.createElement('div'); s.className = 'stroll';
-  s.innerHTML = `<svg viewBox="0 0 150 105"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M22 52C4 46 8 22 14 8" fill="none" stroke-width="14" stroke-linecap="round"/><path d="M22 52C4 46 8 22 14 8" fill="none" stroke="${f}" stroke-width="8" stroke-linecap="round"/>${[[30, 0], [44, 1], [84, 0], [98, 1]].map(([x, o]) => `<rect class="leg ${o ? 'o' : ''}" x="${x}" y="66" width="12" height="36" rx="6" fill="${o ? w : f}"/>`).join('')}<rect x="18" y="40" width="98" height="40" rx="20" fill="${f}"/><path d="m92 30 2-22 16 12ZM136 30l-2-22-16 12Z" fill="${f}"/><ellipse cx="114" cy="38" rx="27" ry="22" fill="${f}"/><circle cx="110" cy="36" r="5.5" fill="${e}"/><circle cx="130" cy="36" r="5.5" fill="${e}"/><circle cx="112" cy="36" r="2.6" fill="${INK}"/><circle cx="132" cy="36" r="2.6" fill="${INK}"/><path d="M119 44h6l-3 4Z" fill="#ff8a94" stroke-width="1.5"/></g></svg>`;
-  document.body.append(s); setTimeout(() => s.remove(), 7200);
+function fly(i, t) { const e = document.createElement('div'); e.className = 'fly'; e.textContent = t; const c = cell(i), F = $('frame'); e.style.left = Math.min(Math.max(c.offsetLeft + c.offsetWidth / 2, 66), F.offsetWidth - 66) + 'px'; e.style.top = c.offsetTop + 'px'; F.append(e); setTimeout(() => e.remove(), 1100); }
+function lose(quiet) { over = 'lost'; mood('sadm'); if (!quiet) snd('lose'); say('Mission gescheitert. Agenten geben aber nie auf!', 'Nochmal versuchen', restart); }
+function restart() { S.cur[id()] = null; load(); }
+function nextButton(t) { const end = S.lv[S.tier] === LEVELS[S.tier].length - 1, n = (S.tier + 1) % 4; say(t, end ? 'Nächste Stufe' : 'Nächste Mission', () => end ? go(n, S.lv[n]) : go(S.tier, S.lv[S.tier] + 1)); }
+async function win() {
+  over = 'won'; const l = cur().l, first = !S.done[id()], gain = first ? N + l : REPLAY, was = S.cheese, me = ++run;
+  S.cheese += gain; S.done[id()] = Math.max(S.done[id()] || 0, l); save(); snd('win'); mood('joy'); say('Alle gefunden! Ich hole sie ab.');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  if (!calm()) {
+    await wait(700); if (me !== run) return;
+    const r = document.createElement('div'); r.id = 'runner'; r.className = 'joy'; r.innerHTML = mouse(S.wear); $('frame').append(r); $('hero').style.visibility = 'hidden';
+    let x = 0, y = -r.offsetHeight, n = 0;
+    for (const i of found()) {
+      const c = cell(i), nx = c.offsetLeft + c.offsetWidth / 2 - r.offsetWidth / 2, ny = c.offsetTop + c.offsetHeight - r.offsetHeight * .97;
+      await r.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${(x + nx) / 2}px,${Math.min(y, ny) - 24}px)` }, { transform: `translate(${nx}px,${ny}px)` }], { duration: 330, fill: 'forwards', easing: 'ease-in-out' }).finished.catch(() => {});
+      if (me !== run) { $('hero').style.visibility = ''; return; }
+      x = nx; y = ny; c.querySelector('.piece')?.classList.add('go'); snd('nom'); $('shopb').innerHTML = cheese() + (was + Math.min(++n, gain));
+    }
+    await wait(250); r.remove(); $('hero').style.visibility = ''; if (me !== run) return;
+    for (let k = 0; k < 26; k++) { const e = document.createElement('div'); e.className = 'rain'; e.innerHTML = cheese('mouse'); const st = { left: Math.random() * 96 + 'vw', '--t': 1.7 + Math.random() * 1.8 + 's', '--w': Math.random() + 's', '--dx': Math.random() * 140 - 70 + 'px', '--ro': Math.random() * 1200 - 600 + 'deg' }; for (const q in st) e.style.setProperty(q, st[q]); document.body.append(e); setTimeout(() => e.remove(), 4800); }
+  }
+  menus(); mood('joy'); nextButton(first ? `Kein Käse blieb zurück! ${N} Käse plus ${l} für ${l > 1 ? 'deine Leben' : 'dein letztes Leben'}.` : `Noch einmal geschafft! ${REPLAY} Käse extra.`);
 }
-function go(t, l) { S.tier = t; S.lv[t] = l; if (S.fish[id()]) S.cur[id()] = null; load(); }
+function go(t, l) { S.tier = t; S.lv[t] = l; if (S.done[id()]) S.cur[id()] = null; load(); }
 
-// ---------- Hinweise ----------
+// ---------- Tipps kaufen ----------
 const list = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
-const nm = (t, n) => t === 'row' ? `Zeile ${n + 1}` : t === 'col' ? `Spalte ${n + 1}` : FABRIC[n][0];
-const at = u => (u.t === 'color' ? 'auf ' : 'in ') + nm(u.t, u.n);
-function apply() { const t = tip; if (!t || won) return; tip = null; commit(() => { if (t.fix != null) v[t.fix] = 0; else if (t.put != null) { v[t.put] = 2; snd('miau', g[t.put]); } else for (const i of t.out) v[i] = 1; }); if (!won && t.put == null) say('Erledigt. Und jetzt du wieder.'); }
+const nm = (t, n) => t === 'row' ? `Zeile ${n + 1}` : t === 'col' ? `Spalte ${n + 1}` : ROOMS[n][0], at = u => (u.t === 'color' ? 'auf ' : 'in ') + nm(u.t, u.n);
+function pay(n) { if (S.cheese < n) { say(`Dafür brauchst du ${n} Käse. Du hast ${S.cheese}. Löse eine leichte Mission, dann reicht es.`); return false; } S.cheese -= n; purse(); save(); return true; }
+function apply() { const t = tip; if (!t || over) return; tip = null; if (t.put != null) return reveal(t.put); mark(() => { if (t.fix != null) v[t.fix] = 0; else for (const i of t.out) v[i] = 1; }); draw(); say('Eingetragen. Jetzt du wieder, Agent.'); }
 function hint() {
-  if (won) return;
-  if (tip) return apply();
-  cur().h++;
-  const wrong = ALL.find(i => v[i] === 2 && !sol.has(i)), hasty = ALL.find(i => v[i] === 1 && sol.has(i));
-  if (wrong != null) { tip = { fix: wrong, focus: [wrong] }; say('Diese Katze liegt leider falsch.', 'Wegnehmen', apply); }
-  else if (hasty != null) { tip = { fix: hasty, focus: [hasty] }; say('Dieses Kreuz war voreilig. Hier könnte noch jemand schlafen.', 'Wegnehmen', apply); }
+  if (over) return; if (tip) return apply(); if (!pay(TIP)) return;
+  const hasty = ALL.find(i => v[i] === 1 && sol.has(i));
+  if (hasty != null) { tip = { fix: hasty, focus: [hasty] }; say('Hier hast du eine Falle markiert. Da liegt aber keine!', 'Markierung weg', apply); }
   else {
-    const cs = cats(), s = { cats: new Set(cs), can: ALL.map(i => +(v[i] === 0 && !cs.some(c => c === i || clash(g, c, i)))) };
-    const n = tip = nextStep(g, units, s) || { put: [...sol].find(i => v[i] !== 2), focus: [] };
+    const cs = found(), s = { cats: new Set(cs), can: ALL.map(i => +(v[i] === 0 && !barred(i))) }, n = tip = nextStep(g, units, s) || { put: [...sol].find(i => v[i] !== 2), focus: [] };
     if (n.put != null && !n.focus.length) n.focus = [n.put];
     const B = n.B && n.keys.map(k => nm(n.B, k)), A = n.set?.map(u => nm(u.t, u.n));
-    say(n.kind === 'seen' ? `Egal, wo die Katze ${at(n.u)} liegt: Die blinkenden Felder fallen weg.`
-      : n.kind === 'group' ? n.A === 'color' ? `${list(A)} passen nur in ${list(B)}. Andere Farben haben dort keinen Platz.` : `In ${list(A)} gibt es nur noch ${list(B)}. Woanders fallen diese Farben weg.`
-      : n.kind === 'what-if' ? `Läge hier eine Katze, bliebe ${at(n.u)} am Ende kein Platz. Also Kreuz!`
-      : n.u ? `Nur noch ein Feld ist ${at(n.u)} frei. Da muss die Katze hin!` : 'Hier liegt eine Katze.', n.put != null ? 'Katze setzen' : 'Kreuze setzen', apply);
+    say(n.kind === 'seen' ? `Egal, wo der Käse ${at(n.u)} liegt: Die blinkenden Felder sind Fallen.` : n.kind === 'group' ? n.A === 'color' ? `${list(A)} passen nur in ${list(B)}. Andere Farben haben dort keinen Platz.` : `In ${list(A)} gibt es nur noch ${list(B)}. Woanders sind diese Farben Fallen.`
+      : n.kind === 'what-if' ? `Läge hier Käse, bliebe ${at(n.u)} am Ende kein Platz. Also Falle!` : n.u ? `Nur noch ein Feld ist ${at(n.u)} frei. Da muss der Käse sein!` : 'Hier liegt Käse.', n.put != null ? 'Käse aufdecken' : 'Fallen markieren', apply);
   }
-  draw(); save();
+  draw();
 }
+function sniff() { if (over || !pay(SNIFF)) return; const i = any([...sol].filter(x => v[x] !== 2)); reveal(i); if (!over) say('Schnüff, schnüff. Da ist einer!'); }
+
+// ---------- Laden ----------
+function shop() {
+  purse(); $('model').innerHTML = mouse({ ...S.wear, ...(tryOn || {}) });
+  $('cats').innerHTML = Object.entries(SHOP).map(([k, [n]]) => `<button data-c="${k}" aria-pressed="${k === cat}">${n}</button>`).join('');
+  $('items').innerHTML = SHOP[cat][1].map(([k, n, p]) => { const own = S.own.includes(k), on = S.wear[cat] === k, look = cat === 'fur' ? { fur: k } : { fur: S.wear.fur, [cat]: k }; return `<div class="it ${on ? 'on' : ''}" data-k="${k}">${mouse(look)}<b>${n}</b><button class="${own ? '' : 'buy'}" ${!own && S.cheese < p ? 'disabled' : ''} ${on && cat === 'fur' ? 'disabled' : ''}>${own ? on ? cat === 'fur' ? 'Angezogen' : 'Ausziehen' : 'Anziehen' : S.cheese < p ? `Noch ${p - S.cheese} ${cheese()}` : `${p} ${cheese()}`}</button></div>`; }).join('');
+}
+$('cats').onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; tryOn = null; shop(); } };
+$('items').onclick = e => {
+  const it = e.target.closest('.it'); if (!it) return; const k = it.dataset.k, [, , p] = SHOP[cat][1].find(x => x[0] === k), b = e.target.closest('button');
+  if (!b || b.disabled) { tryOn = { [cat]: k }; $('model').innerHTML = mouse({ ...S.wear, ...tryOn }); snd('tick'); return; }
+  tryOn = null;
+  if (!S.own.includes(k)) { if (S.cheese < p) return; S.cheese -= p; S.own.push(k); S.wear[cat] = k; snd('buy'); }
+  else { S.wear[cat] = S.wear[cat] === k && cat !== 'fur' ? null : k; snd('squeak'); }
+  save(); shop(); $('model').classList.remove('squeak'); void $('model').offsetWidth; $('model').classList.add('squeak');
+};
 
 // ---------- Eingabe ----------
 let drag = null;
 const under = e => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.c'); return c ? +c.dataset.i : -1; };
-board.addEventListener('pointerdown', e => { if (e.button || won) return; const i = under(e); if (i < 0) return; drag = { i, id: e.pointerId, to: v[i] === 1 ? 0 : 1, can: v[i] !== 2, before: v.join(''), moved: false }; board.setPointerCapture(e.pointerId); });
-board.addEventListener('pointermove', e => {
-  if (!drag || drag.id !== e.pointerId) return; const i = under(e); if (i < 0 || (!drag.moved && i === drag.i)) return;
-  if (!drag.moved) { drag.moved = true; if (drag.can) v[drag.i] = drag.to; tip = null; draw(); }
-  if (drag.can && v[i] !== 2 && v[i] !== drag.to) { v[i] = drag.to; snd('tick'); draw(); }
-});
-board.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d) return; if (!d.moved) tap(d.i); else if (v.join('') !== d.before) { past.push(d.before); cur().b = v.join(''); save(); } });
+board.addEventListener('pointerdown', e => { if (e.button || over) return; const i = under(e); if (i < 0) return; drag = { i, id: e.pointerId, to: v[i] === 1 ? 0 : 1, before: v.join(''), moved: false }; board.setPointerCapture(e.pointerId); });
+board.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const i = under(e); if (i < 0 || (!drag.moved && i === drag.i)) return; if (!drag.moved) { drag.moved = true; last = null; tip = null; if (v[drag.i] < 2) v[drag.i] = drag.to; draw(); } if (v[i] < 2 && v[i] !== drag.to) { v[i] = drag.to; snd('tick'); draw(); } });
+board.addEventListener('pointerup', () => { const d = drag; drag = null; if (!d) return; if (!d.moved) tap(d.i); else if (v.join('') !== d.before) { past.push(d.before); keep(); } });
 board.addEventListener('pointercancel', () => { if (drag?.moved) { v = [...drag.before].map(Number); draw(); } drag = null; });
-board.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType === 'touch') return; const c = e.target.closest('.c'); if (c) putCat(+c.dataset.i); });
+board.addEventListener('contextmenu', e => e.preventDefault());
 board.addEventListener('keydown', e => {
   const c = e.target.closest('.c'); if (!c) return; const i = +c.dataset.i, m = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (m) { e.preventDefault(); const j = i + m; if (j < 0 || j > 63 || (Math.abs(m) === 1 && rowOf(j) !== rowOf(i))) return; c.tabIndex = -1; focusI = j; cell(j).tabIndex = 0; cell(j).focus(); }
-  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } else if (e.key.toLowerCase() === 'k') putCat(i);
+  if (m) { e.preventDefault(); const j = i + m; if (j < 0 || j >= N * N || (Math.abs(m) === 1 && rowOf(j) !== rowOf(i))) return; c.tabIndex = -1; focusI = j; cell(j).tabIndex = 0; cell(j).focus(); }
+  else if (e.key === ' ') { e.preventDefault(); if (!over && v[i] < 2) { mark(() => v[i] = v[i] ? 0 : 1); snd('tick'); } } else if (e.key === 'Enter') { e.preventDefault(); if (!v[i]) reveal(i); }
 });
-const undo = () => { if (won || !past.length) return; v = [...past.pop()].map(Number); tip = null; cur().b = v.join(''); draw(); save(); };
-addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } });
-$('undo').onclick = undo; $('hint').onclick = hint;
-$('reset').onclick = () => { if (won) { S.cur[id()] = null; load(); } else commit(() => v.fill(0)); };
-const step = d => { const l = S.lv[S.tier] + d; if (LEVELS[S.tier][l]) go(S.tier, l); };
-$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
-$('auto').onclick = () => { S.auto = !S.auto; draw(); menus(); save(); };
-$('snd').onclick = () => { S.snd = !S.snd; menus(); save(); snd('miau'); };
+$('undo').onclick = () => { if (over || !past.length) return; const o = [...past.pop()].map(Number); v = v.map((x, i) => x > 1 ? x : o[i] > 1 ? 0 : o[i]); tip = null; draw(); keep(); };
+$('hint').onclick = hint; $('sniff').onclick = sniff;
+const step = d => { const l = S.lv[S.tier] + d; if (LEVELS[S.tier][l]) go(S.tier, l); }; $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+function sheet(k, on) { const s = $(k); s.classList.toggle('open', on); s.inert = !on; if (on) { s.scrollTop = 0; if (k === 'shop') { tryOn = null; shop(); } } else if (k === 'shop') menus(); $('wipe').textContent = 'Alles löschen'; }
+$('menu').onclick = $('lvl').onclick = () => sheet('sheet', true); $('shopb').onclick = () => sheet('shop', true);
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => sheet(b.closest('.sheet').id, false));
+addEventListener('keydown', e => { if (e.key === 'Escape') for (const k of ['sheet', 'shop']) if ($(k).classList.contains('open')) sheet(k, false); });
+for (const k of ['auto', 'snd', 'hap']) $(k).onclick = () => { S[k] = !S[k]; draw(); menus(); save(); snd('squeak'); };
+$('again').onclick = () => { restart(); sheet('sheet', false); };
+$('wipe').onclick = e => { if (e.target.textContent !== 'Wirklich alles löschen?') { e.target.textContent = 'Wirklich alles löschen?'; return; } S = FRESH(); load(); sheet('sheet', false); };
 $('tiers').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i, S.lv[+b.dataset.i]); };
-$('grid').onclick = e => { const b = e.target.closest('button'); if (b) { go(S.tier, +b.dataset.l); sheet(false); } };
-$('hap').onclick = () => { S.hap = !S.hap; menus(); save(); buzz('MEDIUM'); };
-function sheet(on) { const s = $('sheet'); s.classList.toggle('open', on); s.inert = !on; if (on) s.scrollTop = 0; $('wipe').textContent = 'Fortschritt löschen'; (on ? $('close') : $('menu')).focus({ preventScroll: true }); }
-$('menu').onclick = $('lvl').onclick = () => sheet(true); $('close').onclick = () => sheet(false);
-$('wipe').onclick = e => { if (e.target.textContent !== 'Wirklich alles löschen?') { e.target.textContent = 'Wirklich alles löschen?'; return; } S.fish = {}; S.cur = {}; S.lv = [0, 0, 0, 0]; S.tier = 0; load(); sheet(false); };
-$('lpriv').href = SITE_URL + 'datenschutz.html'; $('lhelp').href = SITE_URL;
-AppPlug?.addListener('backButton', () => $('sheet').classList.contains('open') ? sheet(false) : AppPlug.minimizeApp());
+$('grid').onclick = e => { const b = e.target.closest('button'); if (b) { go(S.tier, +b.dataset.l); sheet('sheet', false); } };
+const poke = () => { snd('squeak'); if (over) return; mood('squeak'); setTimeout(() => { if (!over) mood(''); }, 750); if (!tip) say(any(['Hihi! Agenten sind nicht kitzlig. Fast nicht.', 'Pssst! Du verrätst meine Tarnung.', 'Ich arbeite nur für Käse. Gern auch Brie.', 'Im Laden gibt es schicke Hüte. Nur so als Idee.'])); };
+$('hero').onclick = poke; $('hero').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } };
+addEventListener('pointermove', e => { const s = $('hero'), r = s.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height * .4, e.clientX - r.left - r.width / 2); s.style.setProperty('--lx', Math.cos(a) * 4 + 'px'); s.style.setProperty('--ly', Math.sin(a) * 4 + 'px'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-let pets = 0;
-const pet = () => { const b = $('boss'); b.classList.remove('purr'); void b.getBoundingClientRect(); b.classList.add('purr'); snd('schnurr'); if (!tip && !won) say(['Schnurrrrr. Weiter unten bitte.', 'Ja. Genau da. Und jetzt ein Fisch.', 'Du sollst rätseln, nicht kraulen. Na gut, noch kurz.', 'Mein Personal hat heute gute Hände.'][pets++ % 4]); };
-$('boss').onclick = pet; $('boss').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } };
 
-// Katzenaugen folgen dem Zeiger, ab und zu macht eine Katze Quatsch
-let look = 0;
-addEventListener('pointermove', e => { if (look) return; look = requestAnimationFrame(() => { look = 0; for (const s of [$('boss'), ...board.querySelectorAll('.cat')]) { const r = s.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); s.style.setProperty('--lx', Math.cos(a) * 4 + 'px'); s.style.setProperty('--ly', Math.sin(a) * 2.5 + 'px'); } }); });
-setInterval(() => { const cs = cats(); if (won || !cs.length || document.hidden) return; const e = cell(cs[Math.random() * cs.length | 0]), k = ['i-yawn', 'i-hop', 'i-tilt'][Math.random() * 3 | 0]; if (e.classList.contains('bad')) return; e.classList.add(k); setTimeout(() => e.classList.remove(k), 1300); }, 2600);
-setInterval(() => { if (!won && !document.hidden && !$('sheet').classList.contains('open')) { cur().t++; clock(); if (cur().t % 5 === 0) save(); } }, 1000);
-
-const mini = (cs, no) => `<svg viewBox="0 0 76 52"><rect width="76" height="52" fill="#fff4de"/>${cs.map(([x, y, c]) => `<rect x="${x * 25.3}" y="${y * 26}" width="25.3" height="26" fill="${c}"/>`).join('')}<path d="M25.3 0v52M50.6 0v52M0 26h76" stroke="${INK}" stroke-width="2"/>${no.map(([x, y, k]) => `<svg x="${x * 25.3 + 1}" y="${y * 26 + 1}" width="23" height="24" viewBox="0 0 100 100">${k < 0 ? `<path d="M28 28 72 72M72 28 28 72" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>` : cat(k)}</svg>`).join('')}</svg>`;
-const R = '#f0654f', Y = '#f8c63f', B = '#4f9be6';
-$('rules').innerHTML = [[mini([[0, 0, R], [1, 0, R], [2, 1, R], [2, 0, B], [0, 1, B], [1, 1, B]], [[0, 0, 0], [1, 0, -1], [2, 1, -1]]), 'Pro Farbe genau eine Katze, auch wenn die Farbe verstreut liegt.'],
-  [mini([[0, 0, Y], [1, 0, R], [2, 0, B], [0, 1, B], [1, 1, Y], [2, 1, R]], [[0, 0, 2], [1, 0, -1], [2, 0, -1], [0, 1, -1]]), 'Pro Zeile und pro Spalte genau eine Katze.'],
-  [mini([], [[1, 0, 4], [0, 0, -1], [2, 0, -1], [0, 1, -1], [1, 1, -1], [2, 1, -1]]), 'Direkt daneben ist tabu, auch über Eck. Weiter weg auf der Diagonale ist erlaubt.']].map(([s, t]) => `<div>${s}<p>${t}</p></div>`).join('');
-
+const mini = (cs, no) => `<svg viewBox="0 0 76 52" aria-hidden="true"><rect width="76" height="52" fill="#f7f0e2"/>${cs.map(([x, y, c]) => `<rect x="${x * 25.3}" y="${y * 26}" width="25.4" height="26" fill="${ROOMS[c][1]}"/>`).join('')}<path d="M25.3 0v52M50.6 0v52M0 26h76" stroke="${INK}" stroke-width="2"/>${no.map(([x, y, k]) => `<svg x="${x * 25.3 + 3}" y="${y * 26 + 3}" width="19" height="20">${k ? cheese('') : trap('')}</svg>`).join('')}</svg>`;
+$('rules').innerHTML = [[mini([[0, 0, 0], [1, 0, 0], [2, 1, 0], [2, 0, 3], [0, 1, 3], [1, 1, 3]], [[0, 0, 1], [1, 0, 0], [2, 1, 0]]), 'Auf jeder Farbe liegt genau ein Käse, auch wenn die Farbe verstreut ist. Genauso in jeder Zeile und jeder Spalte.'],
+  [mini([], [[1, 0, 1], [0, 0, 0], [2, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0]]), 'Direkt neben einem Käse liegt nie ein zweiter, auch nicht über Eck.'],
+  [mini([], [[0, 0, 0], [1, 0, 0], [2, 1, 1]]), 'Einmal tippen markiert eine Falle, Ziehen gleich mehrere. Doppelt tippen deckt ein Feld auf.'],
+  [mini([[1, 0, 0]], [[1, 0, 0]]), 'Liegt dort eine Falle, kostet das eins von drei Leben. Markierte Felder sind vor Doppeltippen geschützt.'],
+  [`<svg viewBox="0 0 76 52"><rect width="76" height="52" fill="#ffc62e"/><svg x="18" y="9" width="40" height="34">${cheese('')}</svg></svg>`, `Neue Mission geschafft: Du behältst alle gefundenen Käse, plus einen pro übrigem Leben. Damit kaufst du Tipps und Ausrüstung. Wiederholen bringt ${REPLAY} Käse.`]].map(([s, t]) => `<div>${s}<p>${t}</p></div>`).join('');
+$('lpriv').href = SITE_URL + 'datenschutz.html'; $('lhelp').href = SITE_URL;
+AppPlug?.addListener('backButton', () => { const o = ['sheet', 'shop'].find(k => $(k).classList.contains('open')); o ? sheet(o, false) : AppPlug.minimizeApp(); });
 (async () => {
   let d = null;
   try { d = JSON.parse(Store ? (await Store.get({ key: KEY })).value : localStorage.getItem(KEY)); } catch {}

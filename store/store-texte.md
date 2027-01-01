@@ -2,34 +2,36 @@
 
 ## App Store (Apple)
 
-**Name:** Miezsweeper
-**Untertitel:** Katzen-Logikrätsel mit Pfiff
+**Name:** Agent 00Cheese
+**Untertitel:** No Cheese left behind
 **Kategorie:** Spiele, Unterkategorien Puzzle und Familie
 **Preis:** kostenlos
 
 **Schlüsselwörter:**
-katze,katzen,puzzle,rätsel,sudoku,logik,denkspiel,knobeln,offline,kätzchen,gehirntraining,farben
+maus,käse,logik,rätsel,puzzle,denkspiel,knobeln,mausefalle,agent,offline,gehirntraining,sudoku
 
 **Werbetext:**
-200 Rätsel, acht Katzen, eine Flickendecke. Ohne Werbung, ohne Konto, komplett offline.
+200 Missionen, drei Leben und jede Menge Käse. Ohne Werbung, ohne Konto, komplett offline.
 
 ## Google Play
 
-**App-Name:** Miezsweeper: Katzen-Rätsel
-**Kurzbeschreibung:** Verstecke acht Katzen auf der Flickendecke. 200 Logikrätsel ohne Werbung.
+**App-Name:** Agent 00Cheese: Käse-Rätsel
+**Kurzbeschreibung:** Finde den Käse, meide die Mausefallen. 200 Logikrätsel ohne Werbung.
 
 ## Beschreibung (für beide Stores)
 
-Acht Katzen, eine Flickendecke und strenge Kuschelregeln: Auf jeder Farbe, in jeder Zeile und in jeder Spalte liegt genau eine Katze. Und berühren dürfen sie sich nie, auch nicht über Eck.
+Irgendwo auf diesem Lageplan liegt Käse. Der Rest sind Mausefallen. Zum Glück gibt es eine Maus, die logisch denkt: dich und Agent 00Cheese.
 
-Jedes Rätsel hat genau eine Lösung und lässt sich mit Logik knacken. Raten musst du nie.
+Auf jeder Farbe, in jeder Zeile und in jeder Spalte liegt genau ein Käse, und nie liegen zwei direkt nebeneinander. Markiere die Fallen, kombiniere und decke mit einem Doppeltipp den Käse auf. Aber Vorsicht: Du hast nur drei Leben.
+
+Jede Mission hat genau eine Lösung und lässt sich mit Logik knacken. Raten musst du nie.
 
 WAS DICH ERWARTET
-• 200 Level in vier Stufen, von Kätzchen bis Säbelzahn
-• Flicken, die mit jeder Stufe wilder durcheinanderliegen
-• Hinweise, die dir den nächsten Denkschritt erklären
-• Katzen, die blinzeln, gähnen, fauchen und beim Sieg tanzen
-• Ein Oberkater, der sich streicheln lässt
+• 200 Missionen in vier Stufen, vom Rekruten bis zum Meisteragenten
+• Lagepläne, die mitwachsen: von 6×6 bis 11×11 Feldern
+• Farben, die in höheren Stufen kreuz und quer verstreut liegen
+• Tipps, die dir den nächsten Denkschritt erklären
+• Ein Laden voller Hüte, Brillen, Kleidung und Felle für deine Maus, bezahlt mit gesammeltem Käse
 
 UND WAS NICHT
 • Keine Werbung
@@ -37,7 +39,7 @@ UND WAS NICHT
 • Kein Konto und keine Datensammlung
 • Kein Internet nötig
 
-Schaffst du alle Level ohne Hinweis und holst dir jedes Mal drei Fische?
+No Cheese left behind!
 
 ## Angaben zum Datenschutz in den Formularen
 
@@ -47,4 +49,4 @@ Schaffst du alle Level ohne Hinweis und holst dir jedes Mal drei Fische?
 
 ## Notiz an das Apple-Prüfteam (Englisch)
 
-Miezsweeper is a self-contained logic puzzle game. All 200 levels, the hint engine, graphics and sounds are included in the app and work fully offline. There is no login, no ads, no purchases and no data collection. The app uses haptic feedback and stores progress on the device.
+Agent 00Cheese is a self-contained logic puzzle game with an original mouse character. The player marks mousetraps, reveals hidden cheese with a double tap and has three lives per level. Cheese earned in play buys hints and outfits for the mouse; it cannot be bought with real money. Colour areas can be scattered across the board, and the hint system explains each deduction. All 200 graded levels (6x6 to 11x11), graphics and sounds are included and work fully offline. There is no login, no ads, no purchases and no data collection.

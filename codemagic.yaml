@@ -1,4 +1,4 @@
-# Baut Miezsweeper auf einem Mac in der Cloud (codemagic.io).
+# Baut Agent 00Cheese auf einem Mac in der Cloud (codemagic.io).
 workflows:
   probe:
     name: 1 Probebau (ohne Apple-Konto)
@@ -15,9 +15,9 @@ workflows:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          cd build/Build/Products/Debug-iphonesimulator && zip -qr "$CM_BUILD_DIR/Miezsweeper-Simulator.zip" App.app
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr "$CM_BUILD_DIR/Agent-00Cheese-Simulator.zip" App.app
     artifacts:
-      - Miezsweeper-Simulator.zip
+      - Agent-00Cheese-Simulator.zip
 
   appstore:
     name: 2 App Store (TestFlight)

@@ -1,4 +1,6 @@
-# Miezsweeper in den App Store bringen
+# Agent 00Cheese in den App Store bringen
+
+Die App-Kennung `de.miezsweeper.app`, der Projektname und die Webadressen heißen weiter Miezsweeper. Die Kennung lässt sich nicht mehr ändern, Spieler sehen sie nicht. Die frühere Katzenversion liegt unter der Git-Markierung `katzenversion`.
 
 Das Spiel liegt in `www/index.html`. Die Ordner `ios` und `android` sind die fertigen App-Projekte darum herum. Technik: Capacitor 8.
 
@@ -11,7 +13,7 @@ Das Spiel liegt in `www/index.html`. Die Ordner `ios` und `android` sind die fer
 2. **Hilfe und Datenschutzerklärung veröffentlichen.** In `docs/index.html` und `docs/datenschutz.html` die gelben Stellen (`<mark>…</mark>`) ausfüllen. Danach auf GitHub unter "Settings > Pages" bei "Branch" `main` und `/docs` wählen und speichern. Adressen für App Store Connect:
    - Support-URL: https://demi-c0de.github.io/Miezsweeper/
    - Datenschutz-URL: https://demi-c0de.github.io/Miezsweeper/datenschutz.html
-3. **Namen prüfen.** Im App Store, bei Google Play und in den Markenregistern (DPMA, EUIPO) nach "Miezsweeper" suchen.
+3. **Namen prüfen.** Im App Store, bei Google Play und in den Markenregistern (DPMA, EUIPO) nach dem gewünschten Namen suchen. Achtung bei "Agent 00…": Der Name erinnert an James Bond, dessen Rechteinhaber auch gegen Parodien vorgegangen sind.
 
 ## iPhone mit Windows-PC
 
@@ -77,4 +79,4 @@ Node.js 22 oder neuer und Xcode 26 oder neuer installieren, dann in diesem Ordne
 
 ## Schriften
 
-Baloo 2 und Nunito stehen unter der SIL Open Font License. Die Lizenztexte liegen in `www/fonts` und müssen dort bleiben.
+Lilita One und Nunito stehen unter der SIL Open Font License. Die Lizenztexte liegen in `www/fonts` und müssen dort bleiben.

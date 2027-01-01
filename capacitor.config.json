@@ -1,11 +1,11 @@
 {
   "appId": "de.miezsweeper.app",
-  "appName": "Miezsweeper",
+  "appName": "Agent 00Cheese",
   "webDir": "www",
-  "backgroundColor": "#0e4a4e",
+  "backgroundColor": "#ffc62e",
   "ios": { "contentInset": "never", "scrollEnabled": false },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0e4a4e" },
-    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" }
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#ffc62e" },
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "LIGHT" }
   }
 }
