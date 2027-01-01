@@ -1,6 +1,6 @@
 # Agent 00Cheese in den App Store bringen
 
-Die App-Kennung `de.miezsweeper.app`, der Projektname und die Webadressen heißen weiter Miezsweeper. Die Kennung lässt sich nicht mehr ändern, Spieler sehen sie nicht. Die frühere Katzenversion liegt unter der Git-Markierung `katzenversion`.
+Die App-Kennung `de.miezsweeper.app`, der Projektname und die Webadressen heißen weiter Miezsweeper. Die Kennung lässt sich nicht mehr ändern, Spieler sehen sie nicht. Die frühere Katzenversion steht im Verlauf als Stand `96797cd`.
 
 Das Spiel liegt in `www/index.html`. Die Ordner `ios` und `android` sind die fertigen App-Projekte darum herum. Technik: Capacitor 8.
 
