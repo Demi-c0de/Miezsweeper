@@ -20,7 +20,7 @@ maus,käse,logik,rätsel,puzzle,denkspiel,knobeln,mausefalle,agent,offline,gehir
 
 ## Beschreibung (für beide Stores)
 
-Irgendwo auf diesem Lageplan liegt Käse. Der Rest sind Mausefallen. Zum Glück gibt es eine Maus, die logisch denkt: dich und Agent 00Cheese.
+Irgendwo auf diesem Lageplan liegt Käse. Der Rest sind Mausefallen. Zum Glück hat Agent 00Cheese jemanden, der logisch denkt: dich.
 
 Auf jeder Farbe, in jeder Zeile und in jeder Spalte liegt genau ein Käse, und nie liegen zwei direkt nebeneinander. Markiere die Fallen, kombiniere und decke mit einem Doppeltipp den Käse auf. Aber Vorsicht: Du hast nur drei Leben.
 
