@@ -52,7 +52,7 @@ Der Mac steht in der Cloud: Codemagic baut die App nach den Vorgaben in `codemag
 
 1. In Codemagic den Ablauf "2 App Store" starten. Die App landet danach in App Store Connect unter "TestFlight".
 2. Dich dort als internen Tester eintragen, auf dem iPhone die App "TestFlight" laden und das Spiel ausprobieren: Ton, Vibration, App schließen und wieder öffnen (ist der Spielstand noch da?).
-3. In App Store Connect die Texte aus `store/store-texte.md` und die Bilder aus `store/screenshots-iphone` einfügen, Preis kostenlos, dazu Datenschutz-Adresse, Support-Adresse, Altersfreigabe und Händlerstatus.
+3. In App Store Connect die Texte aus `store/store-texte.md` und die Bilder aus `store/screenshots-iphone-mittel` (mittleres Display) oder `store/screenshots-iphone` (großes Display) einfügen, Preis kostenlos, dazu Datenschutz-Adresse, Support-Adresse, Altersfreigabe und Händlerstatus.
 4. Den Build auswählen, "Zur Prüfung hinzufügen" und absenden.
 
 ## iPhone mit Mac
