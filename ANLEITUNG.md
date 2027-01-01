@@ -1,4 +1,4 @@
-# Agent 00Cheese in den App Store bringen
+# Agent Cheese in den App Store bringen
 
 Die App-Kennung `de.miezsweeper.app`, der Projektname und die Webadressen heißen weiter Miezsweeper. Die Kennung lässt sich nicht mehr ändern, Spieler sehen sie nicht. Die frühere Katzenversion steht im Verlauf als Stand `96797cd`.
 
@@ -13,7 +13,7 @@ Das Spiel liegt in `www/index.html`. Die Ordner `ios` und `android` sind die fer
 2. **Hilfe und Datenschutzerklärung veröffentlichen.** In `docs/index.html` und `docs/datenschutz.html` die gelben Stellen (`<mark>…</mark>`) ausfüllen. Danach auf GitHub unter "Settings > Pages" bei "Branch" `main` und `/docs` wählen und speichern. Adressen für App Store Connect:
    - Support-URL: https://demi-c0de.github.io/Miezsweeper/
    - Datenschutz-URL: https://demi-c0de.github.io/Miezsweeper/datenschutz.html
-3. **Namen prüfen.** Im App Store, bei Google Play und in den Markenregistern (DPMA, EUIPO) nach dem gewünschten Namen suchen. Achtung bei "Agent 00…": Der Name erinnert an James Bond, dessen Rechteinhaber auch gegen Parodien vorgegangen sind.
+3. **Namen prüfen.** Im App Store, bei Google Play und in den Markenregistern (DPMA, EUIPO) nach "Agent Cheese" suchen.
 
 ## iPhone mit Windows-PC
 

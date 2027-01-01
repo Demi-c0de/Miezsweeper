@@ -1,6 +1,6 @@
 {
   "appId": "de.miezsweeper.app",
-  "appName": "Agent 00Cheese",
+  "appName": "Agent Cheese",
   "webDir": "www",
   "backgroundColor": "#ffc62e",
   "ios": { "contentInset": "never", "scrollEnabled": false },
